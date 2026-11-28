@@ -10,6 +10,7 @@ export interface CartItem {
   price: number;
   image: string;
   size: string;
+  styleName?: string;
   colorName: string;
   colorHex: string;
   quantity: number;

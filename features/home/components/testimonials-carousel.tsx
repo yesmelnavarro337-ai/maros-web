@@ -134,7 +134,7 @@ export function TestimonialsCarousel({ testimonials }: { testimonials: Testimoni
                 <div className="flex flex-col gap-2.5 mb-4">
                   <div className="flex items-center justify-between">
                     <StarRatingDisplay rating={t.rating} size="sm" />
-                    <Quote className="h-5 w-5 sm:h-6 sm:w-6 text-[#A38A3E]/35 group-hover:text-[#A38A3E] group-hover:rotate-12 transition-all duration-300 shrink-0" />
+                    <Quote className="h-5 w-5 sm:h-6 sm:w-6 text-brand-gold/35 group-hover:text-brand-gold group-hover:rotate-12 transition-all duration-300 shrink-0" />
                   </div>
 
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 text-[10px] font-semibold border border-emerald-500/20 w-fit">
@@ -151,7 +151,7 @@ export function TestimonialsCarousel({ testimonials }: { testimonials: Testimoni
                 {/* 3. Desglose del Cliente (Pie de Tarjeta): Avatar + Nombre + Ubicación */}
                 <div className="flex items-center justify-between pt-4 border-t border-brand-border/40 mt-auto">
                   <div className="flex items-center gap-3 min-w-0">
-                    <Avatar className="h-10 w-10 sm:h-11 sm:w-11 ring-2 ring-[#A38A3E]/30 shrink-0 transition-transform duration-300 group-hover:scale-105">
+                    <Avatar className="h-10 w-10 sm:h-11 sm:w-11 ring-2 ring-brand-gold/30 shrink-0 transition-transform duration-300 group-hover:scale-105">
                       <AvatarImage src={avatarUrl} alt={t.clientName} className="object-cover" />
                       <AvatarFallback className="bg-[#6B6832] text-white text-xs font-semibold">
                         {t.clientName[0]}

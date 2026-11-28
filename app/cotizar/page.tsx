@@ -63,6 +63,7 @@ export default function CotizarPage() {
             productName: draft.productName,
             productSlug: draft.productSlug,
             size: draft.size,
+            styleName: draft.styleName,
             quantity: draft.quantity,
             baseColor: draft.baseColor || undefined,
             customizationOptionIds: optionIds,
@@ -91,7 +92,17 @@ export default function CotizarPage() {
         }
 
         const initialLine = resolveInitialLine(product);
-        const style = searchParams.get("estilo") || resolveInitialStyle(product.styles, initialLine);
+        const validStyles = product.styles && product.styles.length > 0 ? product.styles : [];
+        const queryStyle = searchParams.get("estilo");
+        let style = "";
+        if (validStyles.length > 0) {
+          const matched = queryStyle
+            ? validStyles.find((st) => st.trim().toLowerCase() === queryStyle.trim().toLowerCase())
+            : null;
+          style = matched || resolveInitialStyle(validStyles, initialLine);
+        } else {
+          style = queryStyle || resolveInitialStyle([], initialLine);
+        }
         const size = searchParams.get("talla") || resolveInitialSize(product.sizes, style, initialLine === "infantil");
         const colorHex = searchParams.get("color") ?? "";
         const quantity = Math.max(1, Number(searchParams.get("cantidad") ?? "1"));
@@ -116,6 +127,7 @@ export default function CotizarPage() {
             productSlug: product.slug,
             image: product.image || undefined,
             size,
+            styleName: style,
             quantity,
             baseColor: colorName,
             customizationOptionIds: [],
@@ -138,6 +150,7 @@ export default function CotizarPage() {
             productSlug: i.slug,
             image: i.image || undefined,
             size: i.size,
+            styleName: i.styleName,
             quantity: i.quantity,
             baseColor: i.colorName || undefined,
             customizationOptionIds: i.customizationOptionIds ?? [],

@@ -44,7 +44,7 @@ export async function CtaBanner() {
 
           {/* CONTENIDO EDITORIAL DE CONVERSIÓN (Derecha - 7 cols) */}
           <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center items-start">
-            <span className="text-[11px] font-semibold tracking-[0.25em] text-[#A38A3E] uppercase mb-2">
+            <span className="text-[11px] font-semibold tracking-[0.25em] text-brand-gold uppercase mb-2">
               ATENCIÓN PERSONALIZADA
             </span>
 

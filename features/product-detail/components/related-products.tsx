@@ -97,7 +97,7 @@ export function RelatedProducts({ products }: { products: RelatedProduct[] }) {
           <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
             <Link
               href="/catalogo"
-              className="group inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-[#6B6832] dark:text-[#A38A3E] hover:text-foreground transition-colors active:scale-95 py-1 px-1.5"
+              className="group inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-[#6B6832] dark:text-brand-gold hover:text-foreground transition-colors active:scale-95 py-1 px-1.5"
             >
               <span>Ver catálogo</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />

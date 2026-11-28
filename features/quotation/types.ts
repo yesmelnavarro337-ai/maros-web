@@ -4,6 +4,7 @@ export interface QuotationItemDraft {
   productSlug: string;
   image?: string;
   size: string;
+  styleName?: string;
   quantity: number;
   baseColor?: string;
   customizationOptionIds: string[];

@@ -4,6 +4,7 @@ import type { QuotationItemDraft } from "../types";
 
 export function OrderSummaryCard({ item }: { item: QuotationItemDraft }) {
   const chips = [
+    item.styleName ? `Estilo: ${item.styleName}` : null,
     `Talla ${item.size}`,
     item.baseColor,
     item.customizationLabels?.tela,

@@ -192,7 +192,7 @@ export function CategoryQuickLinks({ categories }: { categories: CategoryQuickLi
                   <span className="font-medium text-xs sm:text-sm text-[#34351F] group-hover:text-white group-active:text-white transition-colors truncate">
                     {c.label}
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#A38A3E] group-hover:text-white group-active:text-white group-hover:translate-x-1 group-active:translate-x-1 transition-all shrink-0 ml-1" />
+                  <ArrowRight className="h-3.5 w-3.5 text-brand-gold group-hover:text-white group-active:text-white group-hover:translate-x-1 group-active:translate-x-1 transition-all shrink-0 ml-1" />
                 </div>
               </Link>
             </div>

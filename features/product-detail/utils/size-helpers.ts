@@ -1,8 +1,6 @@
 import {
   isInfantilCategory,
   resolveInfantilStyle,
-  ADULT_STYLES,
-  INFANTIL_STYLES,
 } from "./price-helpers";
 import { sortSizes } from "@/lib/sizes";
 
@@ -195,7 +193,8 @@ export function resolveInitialLine(
 }
 
 /**
- * Obtiene el estilo inicial según la línea activa, priorizando estilos de adulto cuando line === 'adulto'.
+ * Obtiene el estilo inicial según la línea activa a partir de los estilos reales
+ * asignados al producto en el admin, evitando listas globales o estilos no seleccionados.
  */
 export function resolveInitialStyle(styles?: string[] | null, line: SizeLine = "adulto"): string {
   const rawStyles = styles && styles.length > 0 ? styles : [];
@@ -204,8 +203,9 @@ export function resolveInitialStyle(styles?: string[] | null, line: SizeLine = "
   );
 
   if (filtered.length > 0) return filtered[0];
+  if (rawStyles.length > 0) return rawStyles[0];
 
-  return line === "infantil" ? INFANTIL_STYLES[0].name : ADULT_STYLES[0].name;
+  return "";
 }
 
 /**

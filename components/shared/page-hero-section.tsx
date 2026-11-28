@@ -97,7 +97,7 @@ export function PageHeroSection({ header, fallback, additionalImages = [] }: Pag
                 {header?.primaryButtonText && (
                   <Link
                     href={header.primaryButtonLink ?? "/contacto"}
-                    className="rounded-full bg-[#A38A3E] px-7 py-3 text-sm font-semibold text-[#F9F6F0] transition-colors hover:bg-[#A38A3E]/90 shadow-md"
+                    className="rounded-full bg-brand-gold px-7 py-3 text-sm font-semibold text-brand-gold-foreground transition-colors hover:bg-brand-gold/90 shadow-md"
                   >
                     {header.primaryButtonText}
                   </Link>

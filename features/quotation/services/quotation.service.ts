@@ -25,6 +25,9 @@ export async function submitQuotation(
       items: items.map((item) => ({
         productId: item.productId,
         size: item.size,
+        styleName: item.styleName || null,
+        unitPrice: item.unitPrice || null,
+        totalPrice: item.totalPrice || null,
         quantity: item.quantity,
         customizationOptionIds: item.customizationOptionIds,
         embroideryText: item.embroideryText || null,

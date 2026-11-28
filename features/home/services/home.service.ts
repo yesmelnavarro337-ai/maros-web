@@ -184,6 +184,7 @@ interface ApiProductSummary {
   images?: string[] | null;
   categoryName?: string | null;
   styleName?: string | null;
+  sizes?: string[] | null;
 }
 
 interface HomePageResponse {
@@ -202,6 +203,7 @@ export async function getFeaturedProducts(): Promise<ProductPreview[]> {
       images: p.images ?? [],
       categoryName: p.categoryName ?? undefined,
       styleName: p.styleName ?? undefined,
+      sizes: p.sizes ?? [],
     }));
   } catch (error) {
     console.error("Error fetching featured products for home:", error);

@@ -278,12 +278,12 @@ export function AmbientAudioPlayer() {
         >
           {isPlaying ? (
             <div className="relative flex items-center justify-center">
-              <span className="absolute -inset-1 rounded-full bg-[#A38A3E]/20 animate-ping opacity-60" />
+              <span className="absolute -inset-1 rounded-full bg-brand-gold/20 animate-ping opacity-60" />
               {/* Micro ecualizador sutil dorado */}
               <div className="flex items-end gap-0.5 h-3 px-0.5">
-                <span className="w-0.5 bg-[#A38A3E] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-2" />
-                <span className="w-0.5 bg-[#A38A3E] rounded-full animate-[pulse_1.1s_ease-in-out_infinite] h-3" />
-                <span className="w-0.5 bg-[#A38A3E] rounded-full animate-[pulse_0.7s_ease-in-out_infinite] h-1.5" />
+                <span className="w-0.5 bg-brand-gold rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-2" />
+                <span className="w-0.5 bg-brand-gold rounded-full animate-[pulse_1.1s_ease-in-out_infinite] h-3" />
+                <span className="w-0.5 bg-brand-gold rounded-full animate-[pulse_0.7s_ease-in-out_infinite] h-1.5" />
               </div>
             </div>
           ) : (

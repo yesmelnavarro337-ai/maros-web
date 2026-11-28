@@ -113,7 +113,7 @@ export function VisitorCounter() {
       <SparkleAccent side="left" />
 
       {/* Cápsula / Pill Central */}
-      <div className="flex flex-col items-center justify-center px-10 sm:px-14 py-2.5 sm:py-3 rounded-full border border-[#FFF5D6]/75 bg-black/10 backdrop-blur-xs shadow-inner">
+      <div className="flex flex-col items-center justify-center px-10 sm:px-14 py-2.5 sm:py-3 rounded-full border border-brand-gold-foreground/30 bg-black/10 backdrop-blur-xs shadow-inner">
         {/* Línea Superior: Corazón Rosa + Cifra en Negrita */}
         <div className="flex items-center justify-center gap-2 leading-none">
           {/* Corazón pastel suave */}
@@ -131,7 +131,7 @@ export function VisitorCounter() {
 
           {/* Número de visitas destacado */}
           <span
-            className={`inline-block font-sans text-2xl sm:text-3xl font-bold text-white tracking-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.25)] transition-all duration-300 ${
+            className={`inline-block font-sans text-2xl sm:text-3xl font-bold text-brand-gold-foreground tracking-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.25)] transition-all duration-300 ${
               isUpdating ? "scale-110 brightness-125" : "scale-100"
             }`}
           >
@@ -140,7 +140,7 @@ export function VisitorCounter() {
         </div>
 
         {/* Línea Inferior: Texto exacto en minúsculas */}
-        <p className="font-sans text-xs sm:text-[13px] text-[#FFFDF7]/95 font-normal tracking-wide mt-1.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]">
+        <p className="font-sans text-xs sm:text-[13px] text-brand-gold-foreground/90 font-normal tracking-wide mt-1.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]">
           personitas que pasaron por aquí
         </p>
       </div>

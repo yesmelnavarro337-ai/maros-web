@@ -74,7 +74,7 @@ export function PersonalizeSteps({ content }: PersonalizeStepsProps) {
           <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 flex flex-col justify-center relative">
             
             {/* Ilustración botánica sutil en esquina superior derecha */}
-            <div className="absolute top-4 right-4 sm:top-6 sm:right-6 pointer-events-none opacity-20 text-[#A38A3E] animate-float-soft">
+            <div className="absolute top-4 right-4 sm:top-6 sm:right-6 pointer-events-none opacity-20 text-brand-gold animate-float-soft">
               <svg width="90" height="90" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M50 90C50 60 70 30 90 20C70 40 50 60 50 90Z" stroke="currentColor" strokeWidth="1.5" />
                 <path d="M50 90C50 60 30 30 10 20C30 40 50 60 50 90Z" stroke="currentColor" strokeWidth="1.5" />
@@ -102,7 +102,7 @@ export function PersonalizeSteps({ content }: PersonalizeStepsProps) {
                     <div
                       className="flex flex-col items-start bg-white/70 backdrop-blur-xs p-4 sm:p-5 rounded-2xl border border-brand-border/40 shadow-2xs hover:bg-white hover:border-[#6B6832]/50 hover:shadow-md hover:-translate-y-1.5 active:-translate-y-1 active:scale-[0.98] active:shadow-md transform-gpu transition-all duration-300 group cursor-default select-none h-full"
                     >
-                      <div className="h-10 w-10 rounded-xl bg-brand-warm-beige/60 flex items-center justify-center text-[#A38A3E] mb-3 group-hover:bg-[#6B6832] group-hover:text-white group-active:bg-[#6B6832] group-active:text-white transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 group-active:scale-110 group-active:-rotate-6 shadow-2xs">
+                      <div className="h-10 w-10 rounded-xl bg-brand-warm-beige/60 flex items-center justify-center text-brand-gold mb-3 group-hover:bg-[#6B6832] group-hover:text-white group-active:bg-[#6B6832] group-active:text-white transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 group-active:scale-110 group-active:-rotate-6 shadow-2xs">
                         <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                       </div>
                       <p className="text-sm sm:text-base font-semibold text-[#34351F] leading-tight group-hover:text-primary transition-colors">

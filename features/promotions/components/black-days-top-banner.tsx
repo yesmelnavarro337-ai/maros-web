@@ -14,12 +14,12 @@ export function BlackDaysTopBanner() {
     <div
       role="banner"
       aria-label="Promoción Black Days"
-      className="relative w-full bg-[linear-gradient(90deg,#46370E_0%,#634F18_20%,#7C6420_50%,#634F18_80%,#46370E_100%)] text-white border-b border-[#382C0A]/40 shadow-xs select-none overflow-hidden"
+      className="relative w-full bg-[linear-gradient(90deg,#7B6425_0%,#8E742E_20%,#A38A3E_50%,#8E742E_80%,#7B6425_100%)] text-brand-gold-foreground border-b border-black/20 shadow-xs select-none overflow-hidden"
     >
       {/* Destellos y halos dorados decorativos de fondo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-25 bg-[radial-gradient(circle_at_15%_50%,rgba(255,223,128,0.35)_0%,transparent_45%),radial-gradient(circle_at_85%_50%,rgba(255,223,128,0.3)_0%,transparent_45%)]"
+        className="pointer-events-none absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_15%_50%,rgba(255,255,255,0.25)_0%,transparent_45%),radial-gradient(circle_at_85%_50%,rgba(255,255,255,0.2)_0%,transparent_45%)]"
       />
 
       {/* Contenedor amplio (max-w-[1600px]) centrado y con balance simétrico entre extremos */}
@@ -83,29 +83,29 @@ export function BlackDaysTopBanner() {
             </svg>
           </div>
 
-          <span className="font-heading font-black text-white text-[11px] sm:text-xs md:text-sm tracking-wider uppercase shrink-0">
+          <span className="font-heading font-black text-brand-gold-foreground text-[11px] sm:text-xs md:text-sm tracking-wider uppercase shrink-0">
             BLACK DAYS
           </span>
 
-          <span className="hidden sm:inline-flex border border-amber-300/80 bg-amber-400/15 text-amber-200 text-[8px] sm:text-[9px] font-bold tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full uppercase whitespace-nowrap shadow-xs shrink-0">
+          <span className="hidden sm:inline-flex border border-brand-gold-foreground/40 bg-brand-gold-foreground/15 text-brand-gold-foreground text-[8px] sm:text-[9px] font-bold tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full uppercase whitespace-nowrap shadow-xs shrink-0">
             OFERTA ESPECIAL
           </span>
 
           {/* Divisor vertical */}
-          <div className="hidden sm:block h-4 sm:h-5 w-px bg-white/20 shrink-0" aria-hidden="true" />
+          <div className="hidden sm:block h-4 sm:h-5 w-px bg-brand-gold-foreground/20 shrink-0" aria-hidden="true" />
 
           {/* 5% OFF con texto secundario */}
           <div className="flex items-center gap-1 shrink-0">
             <div className="flex items-baseline">
-              <span className="font-black text-base sm:text-lg lg:text-xl text-white tracking-tight leading-none">
+              <span className="font-black text-base sm:text-lg lg:text-xl text-brand-gold-foreground tracking-tight leading-none">
                 5%
               </span>
-              <span className="font-bold text-[9px] sm:text-[10px] lg:text-xs text-white uppercase tracking-wider ml-0.5 leading-none">
+              <span className="font-bold text-[9px] sm:text-[10px] lg:text-xs text-brand-gold-foreground uppercase tracking-wider ml-0.5 leading-none">
                 OFF
               </span>
             </div>
             {/* Texto secundario (oculto en pantallas pequeñas) */}
-            <div className="hidden md:flex flex-col text-[8px] lg:text-[9px] leading-[1.05] text-white/90 font-medium text-left ml-0.5 shrink-0">
+            <div className="hidden md:flex flex-col text-[8px] lg:text-[9px] leading-[1.05] text-brand-gold-foreground/90 font-medium text-left ml-0.5 shrink-0">
               <span>En productos</span>
               <span>seleccionados</span>
             </div>
@@ -117,10 +117,10 @@ export function BlackDaysTopBanner() {
           <BlackDaysCountdownBoxes />
 
           {/* Divisor sutil entre fechas y frase cursiva */}
-          <div className="hidden xl:block h-4 sm:h-5 w-px bg-white/20 shrink-0" aria-hidden="true" />
+          <div className="hidden xl:block h-4 sm:h-5 w-px bg-brand-gold-foreground/20 shrink-0" aria-hidden="true" />
 
           {/* Frase cursiva elegante: visible en escritorio (xl+) para equilibrar el centro */}
-          <span className="hidden xl:inline text-xs lg:text-[13px] text-amber-100/90 italic font-serif tracking-normal shrink-0">
+          <span className="hidden xl:inline text-xs lg:text-[13px] text-brand-gold-foreground/90 italic font-serif tracking-normal shrink-0">
             No dejes pasar esta oportunidad ♡
           </span>
         </div>
@@ -129,18 +129,18 @@ export function BlackDaysTopBanner() {
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <Link
             href="/catalogo"
-            className="bg-white hover:bg-amber-50 text-[#544315] active:scale-95 transition-all duration-200 text-[10px] sm:text-[11px] md:text-xs font-bold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-xs hover:shadow-md flex items-center gap-1 shrink-0 whitespace-nowrap group"
+            className="bg-brand-gold-foreground hover:bg-brand-gold-foreground/90 text-brand-gold active:scale-95 transition-all duration-200 text-[10px] sm:text-[11px] md:text-xs font-bold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-xs hover:shadow-md flex items-center gap-1 shrink-0 whitespace-nowrap group"
           >
             <span>VER PRODUCTOS</span>
             <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3 stroke-[2.5] transition-transform group-hover:translate-x-0.5" />
           </Link>
 
           {/* Botón de cerrar con delimitador y margen para no quedar encajado */}
-          <div className="border-l border-white/20 pl-1.5 sm:pl-2.5 ml-0.5 sm:ml-1 flex items-center shrink-0">
+          <div className="border-l border-brand-gold-foreground/20 pl-1.5 sm:pl-2.5 ml-0.5 sm:ml-1 flex items-center shrink-0">
             <button
               type="button"
               onClick={() => setDismissed(true)}
-              className="text-white/60 hover:text-white transition-colors p-1 rounded-full hover:bg-white/10"
+              className="text-brand-gold-foreground/70 hover:text-brand-gold-foreground transition-colors p-1 rounded-full hover:bg-brand-gold-foreground/15"
               aria-label="Cerrar banner de Black Days"
             >
               <X className="h-3.5 w-3.5" />

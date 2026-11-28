@@ -31,7 +31,7 @@ export function FeaturedProducts({ products }: { products: ProductPreview[] }) {
   const { isOpen, isLoading, previewProduct, fullProduct, openQuickView, closeQuickView } =
     useQuickView();
 
-  const displayProducts = products && products.length > 0 ? products.slice(0, 12) : [];
+  const displayProducts = products && products.length > 0 ? products.slice(0, 8) : [];
 
   const updateScrollState = useCallback(() => {
     const el = scrollContainerRef.current;

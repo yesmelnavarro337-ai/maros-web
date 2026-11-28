@@ -18,6 +18,7 @@ import {
   User,
   Baby,
 } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa6";
 
 import { cn } from "@/lib/utils";
 import { cloudinaryUrl } from "@/lib/images/cloudinary";
@@ -36,13 +37,12 @@ import { PriceNoticeBanner } from "@/features/product-detail/components/price-no
 import { useCart } from "@/features/cart/cart-context";
 import {
   calculateProductPriceDetails,
-  ADULT_STYLES,
-  INFANTIL_STYLES,
 } from "@/features/product-detail/utils/price-helpers";
 import {
   BlackDaysCardBadge,
   BlackDaysPriceTag,
 } from "@/features/promotions/components/black-days-card-badge";
+import { buildProductWhatsAppUrl } from "@/features/quotation/utils/whatsapp-link";
 import { filterImagesByColor } from "@/features/product-detail/utils/image-filter";
 import { sortSizes } from "@/lib/sizes";
 import {
@@ -435,19 +435,26 @@ export function ProductQuickViewModal({
   // Se prioriza adultos a menos que el producto sea estrictamente infantil
   const initialLine: "adulto" | "infantil" = resolveInitialLine(product ?? previewProduct);
 
+  const hasAdultStyles = useMemo(
+    () => (product?.styles && product.styles.length > 0
+      ? product.styles.some((st) => !isInfantilStyleName(st))
+      : !isInfantilCategory(product?.categoryName ?? previewProduct?.categoryName)),
+    [product?.styles, product?.categoryName, previewProduct?.categoryName]
+  );
+  const hasInfantilStyles = useMemo(
+    () => (product?.styles && product.styles.length > 0
+      ? product.styles.some((st) => isInfantilStyleName(st))
+      : isInfantilCategory(product?.categoryName ?? previewProduct?.categoryName)),
+    [product?.styles, product?.categoryName, previewProduct?.categoryName]
+  );
+
   const [selectedLine, setSelectedLine] = useState<"adulto" | "infantil">(initialLine);
 
   const availableStylesForLine = useMemo(() => {
     const rawStyles = product?.styles && product.styles.length > 0 ? product.styles : [];
-    const filtered = rawStyles.filter((st) =>
+    return rawStyles.filter((st) =>
       selectedLine === "infantil" ? isInfantilStyleName(st) : !isInfantilStyleName(st)
     );
-
-    if (filtered.length > 0) return filtered;
-
-    return selectedLine === "infantil"
-      ? INFANTIL_STYLES.map((s) => s.name)
-      : ADULT_STYLES.map((s) => s.name);
   }, [product?.styles, selectedLine]);
 
   // ── Size, Style, Material, Quantity, Embroidery states ──
@@ -506,20 +513,16 @@ export function ProductQuickViewModal({
 
   const handleLineChange = (newLine: "adulto" | "infantil") => {
     if (newLine === selectedLine) return;
+    if (newLine === "adulto" && !hasAdultStyles) return;
+    if (newLine === "infantil" && !hasInfantilStyles) return;
     setSelectedLine(newLine);
 
     const rawStyles = product?.styles && product.styles.length > 0 ? product.styles : [];
     const filtered = rawStyles.filter((st) =>
       newLine === "infantil" ? isInfantilStyleName(st) : !isInfantilStyleName(st)
     );
-    const nextStyles =
-      filtered.length > 0
-        ? filtered
-        : newLine === "infantil"
-        ? INFANTIL_STYLES.map((s) => s.name)
-        : ADULT_STYLES.map((s) => s.name);
 
-    const nextStyle = nextStyles[0] ?? "";
+    const nextStyle = filtered[0] ?? "";
     setSelectedStyle(nextStyle);
 
     const nextSizes = filterSizesForStyle(
@@ -688,13 +691,15 @@ export function ProductQuickViewModal({
   ]);
 
   // ── Action URLs ──
+  const effectiveStyle = selectedStyle || (product ? resolveInitialStyle(product.styles, selectedLine) : "");
+
   // La ruta real es /personaliza (no /personalizacion). El producto viaja en
   // `product` para que esa página lo auto-seleccione.
   const personalizeParams = new URLSearchParams({
     product: product?.slug ?? "",
     talla: selectedSize,
     color: selectedColorObj?.name ?? "",
-    estilo: selectedStyle,
+    estilo: effectiveStyle,
     material: selectedMaterial,
     cantidad: String(quantity),
     // Arrastra el estado del checklist de bordado y aterriza directo en el paso 2
@@ -706,6 +711,7 @@ export function ProductQuickViewModal({
   // /cotizar sigue leyendo el parámetro `producto`: se mantiene por compatibilidad.
   const quoteParams = new URLSearchParams(personalizeParams);
   quoteParams.set("producto", product?.slug ?? "");
+  quoteParams.set("estilo", effectiveStyle);
   quoteParams.delete("product");
   // `bordado`/`paso` son solo para el flujo de personalización; no aplican a /cotizar.
   quoteParams.delete("bordado");
@@ -716,6 +722,22 @@ export function ProductQuickViewModal({
     : previewProduct
       ? `/productos/${previewProduct.slug}`
       : "#";
+
+  const productWhatsAppUrl = product
+    ? buildProductWhatsAppUrl({
+        productName: product.name,
+        productSlug: product.slug,
+        styleName: effectiveStyle,
+        size: selectedSize,
+        colorName: selectedColorObj?.name ?? selectedColorName,
+        materialName: selectedMaterial,
+        quantity,
+        unitPrice: finalPrice,
+        originalPrice: priceDetails.subtotalPrice,
+        hasDiscount: priceDetails.hasDiscount,
+        embroideryText: hasEmbroidery ? "Bordado de diseño (+ $7.000 COP)" : undefined,
+      })
+    : "#";
 
   const handleAddToCart = useCallback(() => {
     if (!product || !canAddToCart) return;
@@ -729,10 +751,11 @@ export function ProductQuickViewModal({
       colorName: selectedColorObj?.name ?? "",
       colorHex: selectedColorObj?.primaryHex ?? selectedColorObj?.hex ?? "",
       quantity,
+      styleName: effectiveStyle,
     });
     toast.success(`${product.name} (${selectedSize}) agregado al carrito`);
     onClose();
-  }, [product, canAddToCart, addItem, finalPrice, selectedSize, selectedColorObj, quantity, onClose]);
+  }, [product, canAddToCart, addItem, finalPrice, selectedSize, selectedColorObj, quantity, effectiveStyle, onClose]);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -806,13 +829,13 @@ export function ProductQuickViewModal({
 
                 <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                   {priceDetails.hasDiscount && (
-                    <Badge variant="secondary" className="bg-primary text-primary-foreground border-transparent text-[10px] shadow-xs">
-                      <Sparkles className="h-2.5 w-2.5 mr-1 text-accent" />
+                    <Badge variant="secondary" className="bg-brand-gold text-brand-gold-foreground border-transparent text-[10px] shadow-xs">
+                      <Sparkles className="h-2.5 w-2.5 mr-1 text-brand-gold-foreground/90" />
                       Black Days 5% OFF
                     </Badge>
                   )}
                   {priceDetails.isPlusSize && (
-                    <Badge variant="secondary" className="bg-amber-100/90 text-amber-900 border-amber-200/80 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800/60 text-[10px] shadow-xs">
+                    <Badge variant="secondary" className="bg-brand-gold/15 text-brand-gold border-brand-gold/30 dark:bg-brand-gold/20 dark:text-brand-gold-foreground dark:border-brand-gold/40 text-[10px] shadow-xs">
                       Talla {selectedSize} (+${priceDetails.sizeSurcharge.toLocaleString("es-CO")} COP)
                     </Badge>
                   )}
@@ -882,12 +905,15 @@ export function ProductQuickViewModal({
                     type="button"
                     role="tab"
                     aria-selected={selectedLine === "adulto"}
+                    disabled={!hasAdultStyles}
                     onClick={() => handleLineChange("adulto")}
                     className={cn(
-                      "group relative flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200 cursor-pointer min-w-0 select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border",
-                      selectedLine === "adulto"
-                        ? "bg-primary text-primary-foreground border-primary shadow-xs font-bold scale-[1.01]"
-                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-background/80 active:scale-[0.98]"
+                      "group relative flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200 min-w-0 select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border",
+                      !hasAdultStyles
+                        ? "opacity-30 cursor-not-allowed border-transparent text-muted-foreground"
+                        : selectedLine === "adulto"
+                        ? "bg-brand-gold text-brand-gold-foreground border-brand-gold shadow-xs font-bold scale-[1.01] cursor-pointer"
+                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-background/80 active:scale-[0.98] cursor-pointer"
                     )}
                   >
                     <div className="flex items-center gap-1.5 shrink-0 min-w-0">
@@ -895,7 +921,7 @@ export function ProductQuickViewModal({
                         className={cn(
                           "h-3.5 w-3.5 shrink-0 transition-colors",
                           selectedLine === "adulto"
-                            ? "text-primary-foreground"
+                            ? "text-brand-gold-foreground"
                             : "text-muted-foreground/60 group-hover:text-foreground"
                         )}
                       />
@@ -905,7 +931,7 @@ export function ProductQuickViewModal({
                       className={cn(
                         "text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-semibold tracking-wide transition-all whitespace-nowrap shrink-0",
                         selectedLine === "adulto"
-                          ? "bg-primary-foreground/20 text-primary-foreground border border-primary-foreground/25 shadow-2xs"
+                          ? "bg-brand-gold-foreground/20 text-brand-gold-foreground border border-brand-gold-foreground/25 shadow-2xs"
                           : "bg-muted text-muted-foreground border border-border/60"
                       )}
                     >
@@ -916,12 +942,15 @@ export function ProductQuickViewModal({
                     type="button"
                     role="tab"
                     aria-selected={selectedLine === "infantil"}
+                    disabled={!hasInfantilStyles}
                     onClick={() => handleLineChange("infantil")}
                     className={cn(
-                      "group relative flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200 cursor-pointer min-w-0 select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border",
-                      selectedLine === "infantil"
-                        ? "bg-primary text-primary-foreground border-primary shadow-xs font-bold scale-[1.01]"
-                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-background/80 active:scale-[0.98]"
+                      "group relative flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200 min-w-0 select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border",
+                      !hasInfantilStyles
+                        ? "opacity-30 cursor-not-allowed border-transparent text-muted-foreground"
+                        : selectedLine === "infantil"
+                        ? "bg-brand-gold text-brand-gold-foreground border-brand-gold shadow-xs font-bold scale-[1.01] cursor-pointer"
+                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-background/80 active:scale-[0.98] cursor-pointer"
                     )}
                   >
                     <div className="flex items-center gap-1.5 shrink-0 min-w-0">
@@ -929,7 +958,7 @@ export function ProductQuickViewModal({
                         className={cn(
                           "h-3.5 w-3.5 shrink-0 transition-colors",
                           selectedLine === "infantil"
-                            ? "text-primary-foreground"
+                            ? "text-brand-gold-foreground"
                             : "text-muted-foreground/60 group-hover:text-foreground"
                         )}
                       />
@@ -939,7 +968,7 @@ export function ProductQuickViewModal({
                       className={cn(
                         "text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-semibold tracking-wide transition-all whitespace-nowrap shrink-0",
                         selectedLine === "infantil"
-                          ? "bg-primary-foreground/20 text-primary-foreground border border-primary-foreground/25 shadow-2xs"
+                          ? "bg-brand-gold-foreground/20 text-brand-gold-foreground border border-brand-gold-foreground/25 shadow-2xs"
                           : "bg-muted text-muted-foreground border border-border/60"
                       )}
                     >
@@ -1004,9 +1033,9 @@ export function ProductQuickViewModal({
                           className={cn(
                             "px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-150 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             isSelected
-                              ? "bg-primary text-primary-foreground border-primary shadow-xs font-bold scale-[1.01]"
+                              ? "bg-brand-gold text-brand-gold-foreground border-brand-gold shadow-xs font-bold scale-[1.01]"
                               : isAvailable
-                              ? "bg-card border-border text-foreground hover:border-primary/60 hover:bg-secondary/40 cursor-pointer active:scale-95"
+                              ? "bg-card border-border text-foreground hover:border-brand-gold/60 hover:bg-secondary/40 cursor-pointer active:scale-95"
                               : "bg-muted/40 border-border/60 text-muted-foreground/60 opacity-60 hover:opacity-100 cursor-pointer"
                           )}
                         >

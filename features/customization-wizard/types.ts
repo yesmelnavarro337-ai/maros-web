@@ -29,6 +29,7 @@ export interface CustomizationDraft {
   productId: string;
   productSlug: string;
   productName: string;
+  styleName?: string;
   basePrice: number;
   size: string;
   baseColor: string;

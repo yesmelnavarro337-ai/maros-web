@@ -31,10 +31,12 @@ export default function CarritoPage() {
           productName: i.name,
           productSlug: i.slug,
           size: i.size,
+          styleName: i.styleName,
           quantity: i.quantity,
           baseColor: i.colorName || undefined,
           customizationOptionIds: i.customizationOptionIds ?? [],
           embroideryText: i.embroideryText,
+          unitPrice: i.price,
           totalPrice: i.price * i.quantity,
         }))
       );

@@ -108,7 +108,7 @@ export const ADULT_STYLES = [
   { name: "Pantalón - Camisa manga larga (Mujer)", price: 135000 },
   { name: "Pantalón - Camisa manga larga (Hombre)", price: 140000 },
   { name: "Short - Camiseta (Hombre / Mujer)", price: 70000 },
-  { name: "Pantalón - Camiseta (Hombre / Mujer)", price: 85000 },
+  { name: "Pantalón - Camiseta (Hombre / Mujer)", price: 75000 },
 ] as const;
 
 /** Normaliza texto para comparaciones (minúsculas, sin tildes, espacios colapsados). */
@@ -280,7 +280,7 @@ export function isInfantilPriced(
  * - Pantalón - Camisa manga larga (Mujer): $135.000 COP
  * - Pantalón - Camisa manga larga (Hombre): $140.000 COP
  * - Short - Camiseta (Hombre / Mujer): $70.000 COP
- * - Pantalón - Camiseta (Hombre / Mujer): $85.000 COP
+ * - Pantalón - Camiseta (Hombre / Mujer): $75.000 COP
  *
  * Infantil:
  * - Short - Camiseta: $55.000 COP
@@ -341,7 +341,7 @@ export function getFixedBasePrice(
   // Reglas por Estilo (fuente de verdad de la tarifa)
   if (st.includes("camiseta")) {
     if (st.includes("short")) return 70000;
-    if (isPantalon(st)) return 85000;
+    if (isPantalon(st)) return 75000;
   }
 
   // Batas: tarifa única, independiente del género y de la categoría.

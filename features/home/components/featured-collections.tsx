@@ -143,7 +143,7 @@ export function FeaturedCollections({
 
           {/* Tarjeta Central de la Colección (Centro - 4 cols) */}
           <div className="lg:col-span-4 bg-[#F7F3EB] rounded-3xl p-8 xl:p-10 flex flex-col justify-center items-center text-center border border-[#E6DFC9]/70 relative shadow-2xs transform-gpu transition-all duration-300 hover:shadow-xl hover:-translate-y-1 select-none">
-            <span className="text-[11px] font-semibold tracking-[0.25em] text-[#A38A3E] uppercase mb-3">
+            <span className="text-[11px] font-semibold tracking-[0.25em] text-brand-gold uppercase mb-3">
               {eyebrow}
             </span>
 
@@ -204,7 +204,7 @@ export function FeaturedCollections({
         </div>
 
         <div className="p-6 sm:p-8 flex flex-col items-center text-center">
-          <span className="text-[11px] font-semibold tracking-[0.2em] text-[#A38A3E] uppercase mb-2">
+          <span className="text-[11px] font-semibold tracking-[0.2em] text-brand-gold uppercase mb-2">
             {eyebrow}
           </span>
 

@@ -102,7 +102,7 @@ export function BrandValuesSection({ content }: BrandValuesSectionProps) {
                     key={tagKey}
                     className="group inline-flex items-center gap-2 bg-white/70 border border-[#EBE6DC] text-[#3E3933] text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full shadow-2xs hover:bg-white hover:border-[#6B6832]/50 hover:shadow-md hover:-translate-y-0.5 active:scale-95 transform-gpu transition-all duration-300 cursor-default select-none"
                   >
-                    <span className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 rounded-full bg-brand-warm-beige/60 flex items-center justify-center text-[#A38A3E] group-hover:bg-[#6B6832] group-hover:text-white group-active:bg-[#6B6832] group-active:text-white transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 group-active:scale-110 group-active:rotate-6 shadow-2xs">
+                    <span className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 rounded-full bg-brand-warm-beige/60 flex items-center justify-center text-brand-gold group-hover:bg-[#6B6832] group-hover:text-white group-active:bg-[#6B6832] group-active:text-white transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 group-active:scale-110 group-active:rotate-6 shadow-2xs">
                       <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.5} aria-hidden="true" />
                     </span>
                     <span className="group-hover:text-primary transition-colors">{tag.label}</span>

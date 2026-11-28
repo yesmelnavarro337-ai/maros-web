@@ -39,7 +39,7 @@ export function CollectionCard({ collection }: { collection: CollectionSummary }
       />
       <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
         <p className="font-heading text-lg leading-tight drop-shadow-xs">{collection.name}</p>
-        <p className="mt-1 text-[#A38A3E] text-sm font-semibold inline-flex items-center gap-1.5 transition-colors duration-200 group-hover:text-white">
+        <p className="mt-1 text-brand-gold text-sm font-semibold inline-flex items-center gap-1.5 transition-colors duration-200 group-hover:text-white">
           Ver colección
           <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5 group-active:translate-x-1.5" />
         </p>
