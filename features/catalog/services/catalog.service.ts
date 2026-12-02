@@ -29,6 +29,7 @@ interface ApiCatalogProduct {
   sizes: string[];
   colors: ApiProductColor[];
   styleName?: string | null;
+  primaryStylePrice?: number | null;
 }
 
 export interface ApiCategory {
@@ -60,6 +61,7 @@ function adaptProduct(p: ApiCatalogProduct): CatalogProductItem {
     categories,
     categoryName: p.categoryName || categories.map((c) => c.name).join(", "),
     styleName: p.styleName ?? undefined,
+    primaryStylePrice: p.primaryStylePrice ?? null,
     sizes: p.sizes,
     colors: p.colors,
   };

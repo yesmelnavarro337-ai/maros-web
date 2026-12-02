@@ -26,6 +26,7 @@ import {
 } from "../utils/size-helpers";
 import {
   calculateProductPriceDetails,
+  getCustomStylePrice,
 } from "../utils/price-helpers";
 import { BlackDaysPriceTag } from "@/features/promotions/components/black-days-card-badge";
 import { buildProductWhatsAppUrl } from "@/features/quotation/utils/whatsapp-link";
@@ -228,12 +229,14 @@ export function ProductInfoPanel({
     );
   }, [product.variants, size, selectedColorObj, style, material]);
 
-  // ── Precio: desglose dinámico con precios fijos según estilo y tallas escalonadas ──
+  // ── Precio: desglose dinámico con precios personalizados por pijama o fijos según estilo y tallas escalonadas ──
+  const activeStyleName = style || selectedVariant?.styleName;
   const priceDetails = calculateProductPriceDetails({
     basePrice: product.basePrice,
     variantPrice: selectedVariant?.price,
+    customStylePrice: getCustomStylePrice(product.styleDetails, activeStyleName),
     categoryName: selectedLine === "infantil" ? "Infantil" : product.categoryName,
-    styleName: style || selectedVariant?.styleName,
+    styleName: activeStyleName,
     size,
     hasEmbroidery,
     line: selectedLine,

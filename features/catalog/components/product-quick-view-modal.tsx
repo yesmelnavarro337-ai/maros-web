@@ -37,6 +37,7 @@ import { PriceNoticeBanner } from "@/features/product-detail/components/price-no
 import { useCart } from "@/features/cart/cart-context";
 import {
   calculateProductPriceDetails,
+  getCustomStylePrice,
 } from "@/features/product-detail/utils/price-helpers";
 import {
   BlackDaysCardBadge,
@@ -639,11 +640,15 @@ export function ProductQuickViewModal({
   const canAddToCart =
     product && (selectedVariant?.stock ?? 0) > 0;
 
+  const activeStyleName = selectedStyle || selectedVariant?.styleName;
   const priceDetails = calculateProductPriceDetails({
     basePrice: product?.basePrice ?? previewProduct?.price,
     variantPrice: selectedVariant?.price,
+    customStylePrice: product
+      ? getCustomStylePrice(product.styleDetails, activeStyleName)
+      : previewProduct?.primaryStylePrice,
     categoryName: selectedLine === "infantil" ? "Infantil" : product?.categoryName,
-    styleName: selectedStyle || selectedVariant?.styleName,
+    styleName: activeStyleName,
     size: selectedSize,
     hasEmbroidery,
     line: selectedLine,

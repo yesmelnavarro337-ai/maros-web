@@ -45,6 +45,7 @@ export function ProductCard({
 
   const priceDetails = calculateProductPriceDetails({
     basePrice: product.price,
+    customStylePrice: product.primaryStylePrice,
     categoryName: line === "infantil" ? (product.categoryName ?? categorySlug) : (isInfantilCategory(product.categoryName) ? "Pijamas de mujer" : product.categoryName ?? categorySlug),
     styleName: effectiveStyle,
     line,

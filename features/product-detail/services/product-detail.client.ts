@@ -1,4 +1,5 @@
 import { clientApiFetch } from "@/lib/api/client-fetch";
+import type { ProductStyleDetail } from "../types";
 
 export interface ProductClientSummary {
   id: string;
@@ -7,6 +8,7 @@ export interface ProductClientSummary {
   basePrice: number;
   categoryName?: string;
   styles?: string[];
+  styleDetails?: ProductStyleDetail[];
   image: string;
   sizes: string[];
   colors: { name: string; hex: string }[];
@@ -21,6 +23,7 @@ interface ApiProductDetail {
   basePrice: number;
   categoryName?: string;
   styles?: string[];
+  styleDetails?: ProductStyleDetail[] | null;
   images: string[];
   sizes: string[];
   colors: { name: string; hex: string }[];
@@ -38,6 +41,7 @@ export async function getProductSummaryClient(slug: string): Promise<ProductClie
       basePrice: p.basePrice,
       categoryName: p.categoryName,
       styles: p.styles,
+      styleDetails: p.styleDetails ?? [],
       image: p.images?.[0] ?? "",
       sizes: p.sizes,
       colors: p.colors,

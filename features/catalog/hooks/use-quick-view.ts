@@ -130,6 +130,7 @@ function adaptApiProduct(raw: any): ProductDetail {
     sizes: sortSizes(raw.sizes || []),
     colors: Array.from(colorMap.values()),
     styles: Array.from(styleSet),
+    styleDetails: raw.styleDetails ?? [],
     materials: Array.from(materialSet),
     variants: (raw.variants || []).map((v: any) => ({
       ...v,

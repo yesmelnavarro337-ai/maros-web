@@ -10,8 +10,9 @@ export interface CatalogProductItem {
   available: boolean;
   categoryIds: string[];
   categories: { id: string; name: string; slug: string }[];
-categoryName: string;
+  categoryName: string;
   styleName?: string;
+  primaryStylePrice?: number | null;
   sizes: string[];
   colors: { name: string; hex: string }[];
 }

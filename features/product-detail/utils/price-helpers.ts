@@ -380,9 +380,20 @@ export interface CalculatedPriceDetails {
   hasEmbroidery: boolean;
 }
 
+export function getCustomStylePrice(
+  styleDetails: { name: string; price?: number | null }[] | undefined | null,
+  styleName?: string | null
+): number | null {
+  if (!styleDetails?.length || !styleName?.trim()) return null;
+  const target = normalizeText(styleName);
+  const found = styleDetails.find((sd) => normalizeText(sd.name) === target);
+  return found?.price != null && found.price > 0 ? found.price : null;
+}
+
 export function calculateProductPriceDetails({
   basePrice: productBasePrice,
   variantPrice,
+  customStylePrice,
   categoryName,
   styleName,
   size,
@@ -391,6 +402,7 @@ export function calculateProductPriceDetails({
 }: {
   basePrice?: number;
   variantPrice?: number | null;
+  customStylePrice?: number | null;
   categoryName?: string | null;
   styleName?: string | null;
   size?: string | null;
@@ -399,15 +411,20 @@ export function calculateProductPriceDetails({
 }): CalculatedPriceDetails {
   const isInfant = isInfantilPriced(categoryName, styleName, line);
 
-  // 1. Determinar precio base acorde al estilo/modelo (fuente de verdad oficial)
+  // 1. Determinar precio base:
+  //    Prioridad 1: Precio personalizado guardado específicamente para ese estilo en esta pijama.
+  //    Prioridad 2: Tarifa oficial por defecto del estilo en código.
   const styleOfficialBase = getFixedBasePrice(categoryName, styleName, productBasePrice, size, line);
-  let basePrice = styleOfficialBase > 0
-    ? styleOfficialBase
-    : (productBasePrice && productBasePrice > 0 ? productBasePrice : (isInfant ? 55000 : 115000));
+  let basePrice =
+    customStylePrice != null && customStylePrice > 0
+      ? customStylePrice
+      : styleOfficialBase > 0
+      ? styleOfficialBase
+      : (productBasePrice && productBasePrice > 0 ? productBasePrice : (isInfant ? 55000 : 115000));
 
-  // Si no se obtuvo de la tarifa oficial y viene variantPrice, limpiamos el variantPrice
-  // de posibles recargos de talla ya sumados en la base de datos para no duplicar el recargo.
-  if (styleOfficialBase <= 0 && variantPrice != null && variantPrice > 0) {
+  // Si no se obtuvo de precio personalizado ni de la tarifa oficial y viene variantPrice,
+  // limpiamos el variantPrice de posibles recargos de talla ya sumados en la BD.
+  if (!(customStylePrice != null && customStylePrice > 0) && styleOfficialBase <= 0 && variantPrice != null && variantPrice > 0) {
     const embeddedSurcharge = getSizeSurcharge(size, isInfant);
     basePrice = Math.max(0, variantPrice - embeddedSurcharge);
   }

@@ -51,6 +51,12 @@ export interface ProductDetailCategory {
   productSurchargeReason?: string | null;
 }
 
+export interface ProductStyleDetail {
+  styleId: string;
+  name: string;
+  price?: number | null;
+}
+
 export interface ProductDetail {
   id: string;
   slug: string;
@@ -65,6 +71,7 @@ export interface ProductDetail {
   sizes: string[];
   colors: ProductColorOption[];
   styles?: string[];
+  styleDetails?: ProductStyleDetail[];
   materials?: string[];
   variants: ProductVariantAvailability[];
   categoryIds: string[];

@@ -13,4 +13,6 @@ export interface ProductPreview {
   categoryName?: string;
   /** Estilo fijo predominante; define la tarifa exacta en las tarjetas. */
   styleName?: string;
+  /** Precio personalizado del estilo predominante si fue modificado en el admin. */
+  primaryStylePrice?: number | null;
 }

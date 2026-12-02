@@ -68,6 +68,7 @@ interface ApiProductDetail {
   seoAltText?: string | null;
   collectionIds?: string[] | null;
   styles?: string[] | null;
+  styleDetails?: { styleId: string; name: string; price?: number | null }[] | null;
   materials?: string[] | null;
 }
 
@@ -203,6 +204,7 @@ function adaptDetail(p: ApiProductDetail): ProductDetail {
     sizes: sortSizes(p.sizes),
     colors: uniqueColors,
     styles: Array.from(styleSet),
+    styleDetails: p.styleDetails ?? [],
     materials: Array.from(materialSet),
     variants: p.variants.map((v) => ({
       ...v,

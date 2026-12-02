@@ -9,8 +9,9 @@ import { QuotationForm } from "@/features/quotation/components/quotation-form";
 import { QuotationSuccess } from "@/features/quotation/components/quotation-success";
 import { submitQuotation } from "@/features/quotation/services/quotation.service";
 import { getProductSummaryClient } from "@/features/product-detail/services/product-detail.client";
-import { calculateProductPriceDetails } from "@/features/product-detail/utils/price-helpers";
+import { calculateProductPriceDetails, getCustomStylePrice } from "@/features/product-detail/utils/price-helpers";
 import {
+  isInfantilStyleName,
   resolveInitialLine,
   resolveInitialStyle,
   resolveInitialSize,
@@ -103,17 +104,23 @@ export default function CotizarPage() {
         } else {
           style = queryStyle || resolveInitialStyle([], initialLine);
         }
-        const size = searchParams.get("talla") || resolveInitialSize(product.sizes, style, initialLine === "infantil");
+        const effectiveLine: "adulto" | "infantil" = style
+          ? isInfantilStyleName(style)
+            ? "infantil"
+            : "adulto"
+          : initialLine;
+        const size = searchParams.get("talla") || resolveInitialSize(product.sizes, style, effectiveLine === "infantil");
         const colorHex = searchParams.get("color") ?? "";
         const quantity = Math.max(1, Number(searchParams.get("cantidad") ?? "1"));
         const colorName = product.colors.find((c) => c.hex === colorHex)?.name;
 
         const priceDetails = calculateProductPriceDetails({
           basePrice: product.basePrice,
-          categoryName: initialLine === "infantil" ? "Infantil" : product.categoryName,
+          customStylePrice: getCustomStylePrice(product.styleDetails, style),
+          categoryName: effectiveLine === "infantil" ? "Infantil" : product.categoryName,
           styleName: style,
           size,
-          line: initialLine,
+          line: effectiveLine,
         });
 
         const unitPrice = priceDetails.finalPrice;

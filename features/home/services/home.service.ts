@@ -184,6 +184,7 @@ interface ApiProductSummary {
   images?: string[] | null;
   categoryName?: string | null;
   styleName?: string | null;
+  primaryStylePrice?: number | null;
   sizes?: string[] | null;
 }
 
@@ -203,6 +204,7 @@ export async function getFeaturedProducts(): Promise<ProductPreview[]> {
       images: p.images ?? [],
       categoryName: p.categoryName ?? undefined,
       styleName: p.styleName ?? undefined,
+      primaryStylePrice: p.primaryStylePrice ?? null,
       sizes: p.sizes ?? [],
     }));
   } catch (error) {

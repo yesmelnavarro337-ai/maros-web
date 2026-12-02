@@ -167,6 +167,7 @@ export function FeaturedProducts({ products }: { products: ProductPreview[] }) {
 
           const priceDetails = calculateProductPriceDetails({
             basePrice: product.price,
+            customStylePrice: product.primaryStylePrice,
             categoryName: line === "infantil" ? product.categoryName : (isInfantilCategory(product.categoryName) ? "Pijamas de mujer" : product.categoryName),
             styleName: effectiveStyle,
             line,
