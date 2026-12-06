@@ -36,6 +36,8 @@ function revalidateStorefront(tag?: string | null, path?: string | null) {
     revalidateTag("featured-catalog", { expire: 0 });
     revalidatePath("/", "page");
     revalidatePath("/catalogo", "page");
+    revalidatePath("/colecciones", "page");
+    revalidatePath("/colecciones/[id]", "page");
     revalidatePath("/productos/[slug]", "page");
     revalidatePath("/cotizar", "page");
   }

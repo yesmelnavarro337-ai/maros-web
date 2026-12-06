@@ -290,12 +290,24 @@ export function isInfantilPriced(
  * - Pantalón - Camisa manga larga: $90.000 COP
  * (Tallas mayores a la 8 reciben recargo automático de +$10.000 en sizeSurcharge)
  */
+export type StyleGender = "hombre" | "mujer";
+
+export function isSharedGenderStyle(styleName?: string | null): boolean {
+  const key = normalizeText(styleName);
+  if (!key) return false;
+  if (key.includes("infantil") || key.includes("nino") || key.includes("bebe")) return false;
+  const hasHombre = key.includes("hombre");
+  const hasMujer = key.includes("mujer");
+  return (hasHombre && hasMujer) || (!hasHombre && !hasMujer);
+}
+
 export function getFixedBasePrice(
   categoryName?: string | null,
   styleName?: string | null,
   fallbackBasePrice?: number,
   size?: string | null,
-  line?: "adulto" | "infantil"
+  line?: "adulto" | "infantil",
+  genderOverride?: StyleGender | null
 ): number {
   const cat = (categoryName || "").toLowerCase();
   const st = (styleName || "").toLowerCase();
@@ -335,8 +347,8 @@ export function getFixedBasePrice(
   // 3. Batas: tarifa única, independiente del género y de la categoría -> $85.000 COP
   if (st.includes("bata") || cat.includes("bata")) return 85000;
 
-  // 4. Prioridad: género del estilo > género de la categoría (default: mujer)
-  const gender = detectGender(st) ?? detectGender(cat) ?? "mujer";
+  // 4. Prioridad: género del estilo > género explícito elegido > género de la categoría (default: mujer)
+  const gender = detectGender(st) ?? genderOverride ?? detectGender(cat) ?? "mujer";
 
   // Reglas por Estilo (fuente de verdad de la tarifa)
   if (st.includes("camiseta")) {
@@ -381,13 +393,28 @@ export interface CalculatedPriceDetails {
 }
 
 export function getCustomStylePrice(
-  styleDetails: { name: string; price?: number | null }[] | undefined | null,
-  styleName?: string | null
+  styleDetails:
+    | { name: string; price?: number | null; priceHombre?: number | null; priceMujer?: number | null }[]
+    | undefined
+    | null,
+  styleName?: string | null,
+  gender?: StyleGender | null
 ): number | null {
   if (!styleDetails?.length || !styleName?.trim()) return null;
   const target = normalizeText(styleName);
   const found = styleDetails.find((sd) => normalizeText(sd.name) === target);
-  return found?.price != null && found.price > 0 ? found.price : null;
+  if (!found) return null;
+
+  if (gender === "hombre" && found.priceHombre != null && found.priceHombre > 0) {
+    return found.priceHombre;
+  }
+  if (gender === "mujer" && found.priceMujer != null && found.priceMujer > 0) {
+    return found.priceMujer;
+  }
+  if (found.price != null && found.price > 0) return found.price;
+  if (found.priceMujer != null && found.priceMujer > 0) return found.priceMujer;
+  if (found.priceHombre != null && found.priceHombre > 0) return found.priceHombre;
+  return null;
 }
 
 export function calculateProductPriceDetails({
@@ -399,6 +426,7 @@ export function calculateProductPriceDetails({
   size,
   hasEmbroidery = false,
   line,
+  gender,
 }: {
   basePrice?: number;
   variantPrice?: number | null;
@@ -408,13 +436,14 @@ export function calculateProductPriceDetails({
   size?: string | null;
   hasEmbroidery?: boolean;
   line?: "adulto" | "infantil";
+  gender?: StyleGender | null;
 }): CalculatedPriceDetails {
   const isInfant = isInfantilPriced(categoryName, styleName, line);
 
   // 1. Determinar precio base:
   //    Prioridad 1: Precio personalizado guardado específicamente para ese estilo en esta pijama.
   //    Prioridad 2: Tarifa oficial por defecto del estilo en código.
-  const styleOfficialBase = getFixedBasePrice(categoryName, styleName, productBasePrice, size, line);
+  const styleOfficialBase = getFixedBasePrice(categoryName, styleName, productBasePrice, size, line, gender);
   let basePrice =
     customStylePrice != null && customStylePrice > 0
       ? customStylePrice

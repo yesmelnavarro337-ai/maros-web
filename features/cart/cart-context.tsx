@@ -11,6 +11,7 @@ export interface CartItem {
   image: string;
   size: string;
   styleName?: string;
+  styleGender?: "hombre" | "mujer";
   colorName: string;
   colorHex: string;
   quantity: number;

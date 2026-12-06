@@ -53,7 +53,7 @@ function adaptProduct(p: ApiCatalogProduct): CatalogProductItem {
     id: p.id,
     slug: p.slug,
     name: p.name,
-    price: p.basePrice,
+    price: p.primaryStylePrice && p.primaryStylePrice > 0 ? p.primaryStylePrice : p.basePrice,
     image: p.thumbnailUrl ?? "",
     images: p.images ?? [],
     available: p.available,

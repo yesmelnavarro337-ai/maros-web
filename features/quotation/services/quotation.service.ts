@@ -26,6 +26,13 @@ export async function submitQuotation(
         productId: item.productId,
         size: item.size,
         styleName: item.styleName || null,
+        styleGender:
+          item.styleGender === "hombre"
+            ? "Hombre"
+            : item.styleGender === "mujer"
+            ? "Mujer"
+            : null,
+        colorName: item.baseColor || item.customizationLabels?.color || null,
         unitPrice: item.unitPrice || null,
         totalPrice: item.totalPrice || null,
         quantity: item.quantity,

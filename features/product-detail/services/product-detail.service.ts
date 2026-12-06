@@ -251,6 +251,7 @@ interface ApiProductListItem {
   sizes: string[];
   categoryName?: string | null;
   styleName?: string | null;
+  primaryStylePrice?: number | null;
 }
 
 export interface RelatedProduct {
@@ -264,6 +265,7 @@ export interface RelatedProduct {
   sizes: string[];
   categoryName?: string;
   styleName?: string;
+  primaryStylePrice?: number | null;
 }
 
 function adaptListItem(p: ApiProductListItem): RelatedProduct {
@@ -271,13 +273,14 @@ function adaptListItem(p: ApiProductListItem): RelatedProduct {
     id: p.id,
     slug: p.slug,
     name: p.name,
-    price: p.basePrice,
+    price: p.primaryStylePrice && p.primaryStylePrice > 0 ? p.primaryStylePrice : p.basePrice,
     image: p.thumbnailUrl ?? "",
     images: p.images ?? [],
     available: p.available,
     sizes: p.sizes,
     categoryName: p.categoryName ?? undefined,
     styleName: p.styleName ?? undefined,
+    primaryStylePrice: p.primaryStylePrice ?? null,
   };
 }
 

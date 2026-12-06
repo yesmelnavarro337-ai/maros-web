@@ -27,6 +27,8 @@ import {
 import {
   calculateProductPriceDetails,
   getCustomStylePrice,
+  isSharedGenderStyle,
+  type StyleGender,
 } from "../utils/price-helpers";
 import { BlackDaysPriceTag } from "@/features/promotions/components/black-days-card-badge";
 import { buildProductWhatsAppUrl } from "@/features/quotation/utils/whatsapp-link";
@@ -133,6 +135,7 @@ export function ProductInfoPanel({
   const [material, setMaterial] = useState(product.materials?.[0] ?? "");
   const [quantity, setQuantity] = useState(1);
   const [hasEmbroidery, setHasEmbroidery] = useState(false);
+  const [styleGender, setStyleGender] = useState<StyleGender>("mujer");
 
   // Auto-selección y sincronización defensiva:
   // Al cambiar la categoría o al montar el componente, si no hay estilo seleccionado
@@ -231,15 +234,19 @@ export function ProductInfoPanel({
 
   // ── Precio: desglose dinámico con precios personalizados por pijama o fijos según estilo y tallas escalonadas ──
   const activeStyleName = style || selectedVariant?.styleName;
+  const activeStyleGender: StyleGender | null = isSharedGenderStyle(activeStyleName)
+    ? styleGender
+    : null;
   const priceDetails = calculateProductPriceDetails({
     basePrice: product.basePrice,
     variantPrice: selectedVariant?.price,
-    customStylePrice: getCustomStylePrice(product.styleDetails, activeStyleName),
+    customStylePrice: getCustomStylePrice(product.styleDetails, activeStyleName, activeStyleGender),
     categoryName: selectedLine === "infantil" ? "Infantil" : product.categoryName,
     styleName: activeStyleName,
     size,
     hasEmbroidery,
     line: selectedLine,
+    gender: activeStyleGender,
   });
 
   const finalPrice = priceDetails.finalPrice;
@@ -303,6 +310,9 @@ export function ProductInfoPanel({
   const quoteParams = new URLSearchParams(personalizeParams);
   quoteParams.set("producto", product.slug);
   quoteParams.set("estilo", effectiveStyle);
+  if (activeStyleGender) {
+    quoteParams.set("genero", activeStyleGender);
+  }
   quoteParams.delete("product");
   // `bordado`/`paso` son solo para el flujo de personalización; no aplican a /cotizar.
   quoteParams.delete("bordado");
@@ -313,6 +323,7 @@ export function ProductInfoPanel({
     productName: product.name,
     productSlug: product.slug,
     styleName: effectiveStyle,
+    styleGender: activeStyleGender,
     size,
     colorName: selectedColorObj?.name ?? colorName,
     materialName: material,
@@ -580,6 +591,39 @@ export function ProductInfoPanel({
                   }`}
                 >
                   {st}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* SELECCIÓN DE GÉNERO (cuando el estilo aplica para Hombre / Mujer) */}
+      {isSharedGenderStyle(effectiveStyle) && (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium text-foreground">Género del diseño</p>
+            <span className="text-xs text-muted-foreground">
+              {styleGender === "mujer" ? "Mujer" : "Hombre"}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Género Hombre o Mujer">
+            {(["mujer", "hombre"] as const).map((g) => {
+              const selected = styleGender === g;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setStyleGender(g)}
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all duration-150 shadow-2xs cursor-pointer ${
+                    selected
+                      ? "bg-brand-gold text-brand-gold-foreground border-brand-gold shadow-xs font-bold"
+                      : "bg-card border-border text-foreground hover:border-brand-gold/60 hover:bg-secondary/40"
+                  }`}
+                >
+                  {g === "mujer" ? "Mujer" : "Hombre"}
                 </button>
               );
             })}

@@ -38,6 +38,8 @@ import { useCart } from "@/features/cart/cart-context";
 import {
   calculateProductPriceDetails,
   getCustomStylePrice,
+  isSharedGenderStyle,
+  type StyleGender,
 } from "@/features/product-detail/utils/price-helpers";
 import {
   BlackDaysCardBadge,
@@ -469,6 +471,7 @@ export function ProductQuickViewModal({
     return resolveInitialSize(product?.sizes, initialStyle, initialLine === "infantil");
   });
   const [selectedMaterial, setSelectedMaterial] = useState("");
+  const [styleGender, setStyleGender] = useState<StyleGender>("mujer");
   const [quantity, setQuantity] = useState(1);
   const [hasEmbroidery, setHasEmbroidery] = useState(false);
 
@@ -641,17 +644,21 @@ export function ProductQuickViewModal({
     product && (selectedVariant?.stock ?? 0) > 0;
 
   const activeStyleName = selectedStyle || selectedVariant?.styleName;
+  const activeStyleGender: StyleGender | null = isSharedGenderStyle(activeStyleName)
+    ? styleGender
+    : null;
   const priceDetails = calculateProductPriceDetails({
     basePrice: product?.basePrice ?? previewProduct?.price,
     variantPrice: selectedVariant?.price,
     customStylePrice: product
-      ? getCustomStylePrice(product.styleDetails, activeStyleName)
+      ? getCustomStylePrice(product.styleDetails, activeStyleName, activeStyleGender)
       : previewProduct?.primaryStylePrice,
     categoryName: selectedLine === "infantil" ? "Infantil" : product?.categoryName,
     styleName: activeStyleName,
     size: selectedSize,
     hasEmbroidery,
     line: selectedLine,
+    gender: activeStyleGender,
   });
 
   const finalPrice = priceDetails.finalPrice;
@@ -717,6 +724,9 @@ export function ProductQuickViewModal({
   const quoteParams = new URLSearchParams(personalizeParams);
   quoteParams.set("producto", product?.slug ?? "");
   quoteParams.set("estilo", effectiveStyle);
+  if (activeStyleGender) {
+    quoteParams.set("genero", activeStyleGender);
+  }
   quoteParams.delete("product");
   // `bordado`/`paso` son solo para el flujo de personalización; no aplican a /cotizar.
   quoteParams.delete("bordado");
@@ -733,6 +743,7 @@ export function ProductQuickViewModal({
         productName: product.name,
         productSlug: product.slug,
         styleName: effectiveStyle,
+        styleGender: activeStyleGender,
         size: selectedSize,
         colorName: selectedColorObj?.name ?? selectedColorName,
         materialName: selectedMaterial,
@@ -1045,6 +1056,40 @@ export function ProductQuickViewModal({
                           )}
                         >
                           {st}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* ── Género Selector (Hombre / Mujer en estilos compartidos) ── */}
+              {isSharedGenderStyle(effectiveStyle) && (
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <p className="text-xs font-medium text-foreground">Género del diseño</p>
+                    <span className="text-[11px] text-muted-foreground">
+                      {styleGender === "mujer" ? "Mujer" : "Hombre"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Género Hombre o Mujer">
+                    {(["mujer", "hombre"] as const).map((g) => {
+                      const selected = styleGender === g;
+                      return (
+                        <button
+                          key={g}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          onClick={() => setStyleGender(g)}
+                          className={cn(
+                            "px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-150 shadow-2xs cursor-pointer",
+                            selected
+                              ? "bg-brand-gold text-brand-gold-foreground border-brand-gold shadow-xs font-bold"
+                              : "bg-card border-border text-foreground hover:border-brand-gold/60 hover:bg-secondary/40"
+                          )}
+                        >
+                          {g === "mujer" ? "Mujer" : "Hombre"}
                         </button>
                       );
                     })}

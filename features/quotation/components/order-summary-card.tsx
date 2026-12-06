@@ -1,12 +1,23 @@
 import Image from "next/image";
 import { ImageOff } from "lucide-react";
 import type { QuotationItemDraft } from "../types";
+import { isSharedGenderStyle, type StyleGender } from "@/features/product-detail/utils/price-helpers";
 
-export function OrderSummaryCard({ item }: { item: QuotationItemDraft }) {
+interface OrderSummaryCardProps {
+  item: QuotationItemDraft;
+  onGenderChange?: (gender: StyleGender) => void;
+}
+
+export function OrderSummaryCard({ item, onGenderChange }: OrderSummaryCardProps) {
+  const showGenderSelector = isSharedGenderStyle(item.styleName) && Boolean(onGenderChange);
+  const genderLabel =
+    item.styleGender === "hombre" ? "Hombre" : item.styleGender === "mujer" ? "Mujer" : null;
+
   const chips = [
     item.styleName ? `Estilo: ${item.styleName}` : null,
+    genderLabel ? `Para: ${genderLabel}` : null,
     `Talla ${item.size}`,
-    item.baseColor,
+    item.baseColor ? `Color: ${item.baseColor}` : null,
     item.customizationLabels?.tela,
     item.customizationLabels?.color,
     item.customizationLabels?.estampado,
@@ -52,6 +63,42 @@ export function OrderSummaryCard({ item }: { item: QuotationItemDraft }) {
           )}
         </div>
       </div>
+
+      {showGenderSelector && (
+        <div className="mt-4 pt-3 border-t border-border/60">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-xs font-semibold text-foreground">
+              ¿Para quién es esta pijama?
+            </span>
+            {!item.styleGender && (
+              <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                Requerido
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Selección Hombre o Mujer">
+            {(["mujer", "hombre"] as const).map((g) => {
+              const selected = item.styleGender === g;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => onGenderChange?.(g)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                    selected
+                      ? "bg-brand-gold text-brand-gold-foreground border-brand-gold shadow-2xs font-bold"
+                      : "bg-background border-border text-foreground hover:border-brand-gold/60"
+                  }`}
+                >
+                  {g === "mujer" ? "Mujer" : "Hombre"}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="border-t border-border mt-4 pt-3 space-y-1.5 text-xs">
         <div className="flex items-center justify-between text-muted-foreground">

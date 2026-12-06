@@ -55,6 +55,8 @@ export interface ProductStyleDetail {
   styleId: string;
   name: string;
   price?: number | null;
+  priceHombre?: number | null;
+  priceMujer?: number | null;
 }
 
 export interface ProductDetail {

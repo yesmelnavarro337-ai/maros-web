@@ -9,7 +9,13 @@ import { QuotationForm } from "@/features/quotation/components/quotation-form";
 import { QuotationSuccess } from "@/features/quotation/components/quotation-success";
 import { submitQuotation } from "@/features/quotation/services/quotation.service";
 import { getProductSummaryClient } from "@/features/product-detail/services/product-detail.client";
-import { calculateProductPriceDetails, getCustomStylePrice } from "@/features/product-detail/utils/price-helpers";
+import {
+  calculateProductPriceDetails,
+  getCustomStylePrice,
+  isSharedGenderStyle,
+  type StyleGender,
+} from "@/features/product-detail/utils/price-helpers";
+import { toast } from "sonner";
 import {
   isInfantilStyleName,
   resolveInitialLine,
@@ -104,23 +110,33 @@ export default function CotizarPage() {
         } else {
           style = queryStyle || resolveInitialStyle([], initialLine);
         }
+        const rawGender = (searchParams.get("genero") ?? "").trim().toLowerCase();
+        const styleGender: StyleGender | undefined =
+          rawGender === "hombre" || rawGender === "mujer" ? rawGender : undefined;
+
         const effectiveLine: "adulto" | "infantil" = style
           ? isInfantilStyleName(style)
             ? "infantil"
             : "adulto"
           : initialLine;
         const size = searchParams.get("talla") || resolveInitialSize(product.sizes, style, effectiveLine === "infantil");
-        const colorHex = searchParams.get("color") ?? "";
+        const colorParam = searchParams.get("color") ?? "";
         const quantity = Math.max(1, Number(searchParams.get("cantidad") ?? "1"));
-        const colorName = product.colors.find((c) => c.hex === colorHex)?.name;
+        const colorName =
+          product.colors.find(
+            (c) =>
+              c.name.toLowerCase() === colorParam.toLowerCase() ||
+              c.hex.toLowerCase() === colorParam.toLowerCase()
+          )?.name ?? (colorParam || undefined);
 
         const priceDetails = calculateProductPriceDetails({
           basePrice: product.basePrice,
-          customStylePrice: getCustomStylePrice(product.styleDetails, style),
+          customStylePrice: getCustomStylePrice(product.styleDetails, style, styleGender),
           categoryName: effectiveLine === "infantil" ? "Infantil" : product.categoryName,
           styleName: style,
           size,
           line: effectiveLine,
+          gender: styleGender,
         });
 
         const unitPrice = priceDetails.finalPrice;
@@ -135,6 +151,10 @@ export default function CotizarPage() {
             image: product.image || undefined,
             size,
             styleName: style,
+            styleGender,
+            basePrice: product.basePrice,
+            categoryName: product.categoryName,
+            styleDetails: product.styleDetails,
             quantity,
             baseColor: colorName,
             customizationOptionIds: [],
@@ -158,6 +178,7 @@ export default function CotizarPage() {
             image: i.image || undefined,
             size: i.size,
             styleName: i.styleName,
+            styleGender: i.styleGender,
             quantity: i.quantity,
             baseColor: i.colorName || undefined,
             customizationOptionIds: i.customizationOptionIds ?? [],
@@ -175,8 +196,45 @@ export default function CotizarPage() {
     loadItems();
   }, [searchParams, cartItems]);
 
+  function handleItemGenderChange(index: number, gender: StyleGender) {
+    setItems((prev) => {
+      if (!prev) return prev;
+      return prev.map((item, idx) => {
+        if (idx !== index) return item;
+        const effectiveLine: "adulto" | "infantil" =
+          item.styleName && isInfantilStyleName(item.styleName) ? "infantil" : "adulto";
+        const priceDetails = calculateProductPriceDetails({
+          basePrice: item.basePrice,
+          customStylePrice: getCustomStylePrice(item.styleDetails, item.styleName, gender),
+          categoryName: effectiveLine === "infantil" ? "Infantil" : item.categoryName,
+          styleName: item.styleName,
+          size: item.size,
+          hasEmbroidery: Boolean(item.embroideryText),
+          line: effectiveLine,
+          gender,
+        });
+        const unitPrice = priceDetails.finalPrice;
+        return {
+          ...item,
+          styleGender: gender,
+          unitPrice,
+          totalPrice: unitPrice * Math.max(1, item.quantity),
+        };
+      });
+    });
+  }
+
   async function handleSubmit(values: QuotationFormSchema) {
     if (!items || items.length === 0) return;
+
+    const missingGender = items.some(
+      (it) => isSharedGenderStyle(it.styleName) && !it.styleGender
+    );
+    if (missingGender) {
+      toast.error("Por favor selecciona si la pijama es para Hombre o Mujer antes de continuar.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       const response = await submitQuotation(values, items);
@@ -232,7 +290,11 @@ export default function CotizarPage() {
         <QuotationForm onSubmit={handleSubmit} submitting={submitting} />
         <div className="flex flex-col gap-4">
           {items.map((item, i) => (
-            <OrderSummaryCard key={i} item={item} />
+            <OrderSummaryCard
+              key={i}
+              item={item}
+              onGenderChange={(gender) => handleItemGenderChange(i, gender)}
+            />
           ))}
           <div className="rounded-xl border border-border bg-card p-5 text-sm space-y-2">
             <div className="flex items-center justify-between text-muted-foreground text-xs">

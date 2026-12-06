@@ -20,6 +20,8 @@ interface ApiProductListItem {
   thumbnailUrl?: string | null;
   images?: string[] | null;
   available: boolean;
+  styleName?: string | null;
+  primaryStylePrice?: number | null;
 }
 
 function adaptCollection(c: ApiCollectionSummary): CollectionSummary {
@@ -40,9 +42,13 @@ function adaptProduct(p: ApiProductListItem): ProductPreview {
     id: p.id,
     slug: p.slug,
     name: p.name,
-    price: p.basePrice,
+    price: p.primaryStylePrice && p.primaryStylePrice > 0 ? p.primaryStylePrice : p.basePrice,
     image: p.thumbnailUrl ?? "",
     images: p.images ?? [],
+    available: p.available,
+    categoryName: p.categoryName,
+    styleName: p.styleName ?? undefined,
+    primaryStylePrice: p.primaryStylePrice ?? null,
   };
 }
 

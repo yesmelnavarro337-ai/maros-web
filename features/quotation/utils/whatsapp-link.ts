@@ -6,6 +6,7 @@ export interface BuildProductWhatsAppParams {
   productName: string;
   productSlug?: string;
   styleName?: string | null;
+  styleGender?: "hombre" | "mujer" | null;
   size?: string | null;
   colorName?: string | null;
   materialName?: string | null;
@@ -23,6 +24,7 @@ export function buildProductWhatsAppMessage(params: BuildProductWhatsAppParams):
     productName,
     productSlug,
     styleName,
+    styleGender,
     size,
     colorName,
     materialName,
@@ -49,7 +51,16 @@ export function buildProductWhatsAppMessage(params: BuildProductWhatsAppParams):
   lines.push(`• Producto: ${productName}`);
 
   if (styleName?.trim()) {
-    lines.push(`• Estilo: ${styleName.trim()}`);
+    const trimmed = styleName.trim();
+    const genderLabel =
+      styleGender === "hombre" ? "Hombre" : styleGender === "mujer" ? "Mujer" : null;
+    const styleLine =
+      genderLabel && !trimmed.toLowerCase().includes(genderLabel.toLowerCase())
+        ? `${trimmed} (${genderLabel})`
+        : trimmed;
+    lines.push(`• Estilo: ${styleLine}`);
+  } else if (styleGender) {
+    lines.push(`• Para: ${styleGender === "hombre" ? "Hombre" : "Mujer"}`);
   }
 
   if (size?.trim()) {

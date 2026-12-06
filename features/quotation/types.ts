@@ -1,3 +1,5 @@
+import type { ProductStyleDetail } from "@/features/product-detail/types";
+
 export interface QuotationItemDraft {
   productId: string;
   productName: string;
@@ -5,6 +7,10 @@ export interface QuotationItemDraft {
   image?: string;
   size: string;
   styleName?: string;
+  styleGender?: "hombre" | "mujer";
+  basePrice?: number;
+  categoryName?: string;
+  styleDetails?: ProductStyleDetail[];
   quantity: number;
   baseColor?: string;
   customizationOptionIds: string[];
