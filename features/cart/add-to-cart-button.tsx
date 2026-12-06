@@ -13,6 +13,7 @@ interface AddToCartButtonProps {
   image: string;
   size: string;
   styleName?: string;
+  styleGender?: "hombre" | "mujer";
   colorName: string;
   colorHex: string;
   quantity: number;
@@ -27,6 +28,7 @@ export function AddToCartButton({
   image,
   size,
   styleName,
+  styleGender,
   colorName,
   colorHex,
   quantity,
@@ -40,7 +42,7 @@ export function AddToCartButton({
       className="w-full h-12 bg-brand-gold text-brand-gold-foreground hover:bg-brand-gold/90"
       disabled={disabled || !size}
       onClick={() => {
-        addItem({ productId, slug, name, price, image, size, styleName, colorName, colorHex, quantity });
+        addItem({ productId, slug, name, price, image, size, styleName, styleGender, colorName, colorHex, quantity });
         toast.success(`${name} (${size}) agregado al carrito`);
       }}
     >

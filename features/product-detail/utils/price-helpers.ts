@@ -405,11 +405,15 @@ export function getCustomStylePrice(
   const found = styleDetails.find((sd) => normalizeText(sd.name) === target);
   if (!found) return null;
 
-  if (gender === "hombre" && found.priceHombre != null && found.priceHombre > 0) {
-    return found.priceHombre;
+  if (gender === "hombre") {
+    if (found.priceHombre != null && found.priceHombre > 0) return found.priceHombre;
+    if (found.price != null && found.price > 0) return found.price;
+    return null;
   }
-  if (gender === "mujer" && found.priceMujer != null && found.priceMujer > 0) {
-    return found.priceMujer;
+  if (gender === "mujer") {
+    if (found.priceMujer != null && found.priceMujer > 0) return found.priceMujer;
+    if (found.price != null && found.price > 0) return found.price;
+    return null;
   }
   if (found.price != null && found.price > 0) return found.price;
   if (found.priceMujer != null && found.priceMujer > 0) return found.priceMujer;

@@ -768,10 +768,11 @@ export function ProductQuickViewModal({
       colorHex: selectedColorObj?.primaryHex ?? selectedColorObj?.hex ?? "",
       quantity,
       styleName: effectiveStyle,
+      styleGender: activeStyleGender ?? undefined,
     });
     toast.success(`${product.name} (${selectedSize}) agregado al carrito`);
     onClose();
-  }, [product, canAddToCart, addItem, finalPrice, selectedSize, selectedColorObj, quantity, effectiveStyle, onClose]);
+  }, [product, canAddToCart, addItem, finalPrice, selectedSize, selectedColorObj, quantity, effectiveStyle, activeStyleGender, onClose]);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>

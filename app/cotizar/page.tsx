@@ -170,23 +170,30 @@ export default function CotizarPage() {
       // la hidratación al navegar desde el carrito.
       if (cartItems.length > 0) {
         sourceRef.current = "cart";
-        setItems(
-          cartItems.map<QuotationItemDraft>((i) => ({
-            productId: i.productId,
-            productName: i.name,
-            productSlug: i.slug,
-            image: i.image || undefined,
-            size: i.size,
-            styleName: i.styleName,
-            styleGender: i.styleGender,
-            quantity: i.quantity,
-            baseColor: i.colorName || undefined,
-            customizationOptionIds: i.customizationOptionIds ?? [],
-            embroideryText: i.embroideryText,
-            unitPrice: i.price,
-            totalPrice: i.price * i.quantity,
-          }))
+        const hydrated = await Promise.all(
+          cartItems.map<Promise<QuotationItemDraft>>(async (i) => {
+            const summary = i.slug ? await getProductSummaryClient(i.slug).catch(() => undefined) : undefined;
+            return {
+              productId: i.productId,
+              productName: i.name,
+              productSlug: i.slug,
+              image: i.image || undefined,
+              size: i.size,
+              styleName: i.styleName,
+              styleGender: i.styleGender,
+              basePrice: summary?.basePrice,
+              categoryName: summary?.categoryName,
+              styleDetails: summary?.styleDetails,
+              quantity: i.quantity,
+              baseColor: i.colorName || undefined,
+              customizationOptionIds: i.customizationOptionIds ?? [],
+              embroideryText: i.embroideryText,
+              unitPrice: i.price,
+              totalPrice: i.price * i.quantity,
+            };
+          })
         );
+        setItems(hydrated);
         return;
       }
 

@@ -57,7 +57,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items]);
 
   const addItem = useCallback<CartContextValue["addItem"]>((item) => {
-    const key = `${item.productId}:${item.size ?? ""}:${item.colorHex ?? ""}`.toLowerCase();
+    const key = `${item.productId}:${item.size ?? ""}:${item.colorHex ?? ""}:${item.styleName ?? ""}:${item.styleGender ?? ""}`.toLowerCase();
     const quantity = item.quantity ?? 1;
     setItems((prev) => {
       const existing = prev.find((i) => i.key === key);

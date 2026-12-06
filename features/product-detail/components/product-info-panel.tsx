@@ -771,6 +771,7 @@ export function ProductInfoPanel({
           image={product.images[0] ?? ""}
           disabled={!selectedCombinationAvailable || !style}
           styleName={effectiveStyle}
+          styleGender={activeStyleGender ?? undefined}
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
