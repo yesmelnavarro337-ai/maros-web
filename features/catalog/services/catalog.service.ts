@@ -79,7 +79,8 @@ export async function getCategories(): Promise<ApiCategory[]> {
 export async function getFeaturedCatalog(): Promise<CatalogProductItem[]> {
   try {
     const products = await serverApiFetch<ApiCatalogProduct[]>("products/featured-catalog", {
-      revalidateSeconds: 300,
+      cache: "no-store",
+      revalidateSeconds: 0,
       tags: ["featured-catalog", "products"],
     });
     return products.map(adaptProduct);
@@ -111,6 +112,8 @@ export async function getCatalogProducts(params: CatalogSearchParams): Promise<C
     const products = await serverApiFetch<ApiCatalogProduct[]>(
       `products${queryString ? `?${queryString}` : ""}`,
       {
+        cache: "no-store",
+        revalidateSeconds: 0,
         tags: ["products", "categories"],
       }
     );
