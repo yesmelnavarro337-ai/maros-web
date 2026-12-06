@@ -26,9 +26,16 @@ export async function GET(request: Request) {
       return NextResponse.json({ visitors: null });
     }
     const data = await res.json();
-    return NextResponse.json({
-      visitors: typeof data?.visitors === "number" ? data.visitors : null,
-    });
+    const headers: Record<string, string> = peek
+      ? { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" }
+      : { "Cache-Control": "no-store" };
+
+    return NextResponse.json(
+      {
+        visitors: typeof data?.visitors === "number" ? data.visitors : null,
+      },
+      { headers }
+    );
   } catch (err) {
     console.error("Error consultando el contador de visitas en Maros.Api:", err);
     return NextResponse.json({ visitors: null });

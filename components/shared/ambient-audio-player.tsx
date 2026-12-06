@@ -8,7 +8,50 @@ import { cn } from "@/lib/utils";
 const AUDIO_NAV_TRACK = "/audio/navidad-instrumental.mp3";
 const AUDIO_ABOUT_TRACK = "/audio/nosotros-instrumental.mp3";
 const STORAGE_KEY = "maros_audio_muted";
+const AUDIO_SESSION_KEY = "maros_audio_urls_v1";
 const DEFAULT_VOLUME = 0.12; // Volumen ambiental muy suave y sutil de fondo
+
+type AudioUrls = { navidad: string | null; nosotros: string | null };
+let cachedAudioUrls: AudioUrls | null = null;
+let inFlightAudioPromise: Promise<AudioUrls | null> | null = null;
+
+function loadAudioUrlsOnce(): Promise<AudioUrls | null> {
+  if (cachedAudioUrls) return Promise.resolve(cachedAudioUrls);
+
+  if (typeof window !== "undefined") {
+    try {
+      const saved = sessionStorage.getItem(AUDIO_SESSION_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as AudioUrls;
+        cachedAudioUrls = { navidad: parsed.navidad ?? null, nosotros: parsed.nosotros ?? null };
+        return Promise.resolve(cachedAudioUrls);
+      }
+    } catch {}
+  }
+
+  if (!inFlightAudioPromise) {
+    inFlightAudioPromise = fetch("/api/audio")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return null;
+        const normalized: AudioUrls = {
+          navidad: data.navidad ?? null,
+          nosotros: data.nosotros ?? null,
+        };
+        cachedAudioUrls = normalized;
+        try {
+          sessionStorage.setItem(AUDIO_SESSION_KEY, JSON.stringify(normalized));
+        } catch {}
+        return normalized;
+      })
+      .catch(() => null)
+      .finally(() => {
+        inFlightAudioPromise = null;
+      });
+  }
+
+  return inFlightAudioPromise;
+}
 
 export function AmbientAudioPlayer() {
   const pathname = usePathname();
@@ -16,21 +59,17 @@ export function AmbientAudioPlayer() {
 
   // URLs de audio gestionadas desde maros-admin (GET /api/audio → API).
   // Null = aún no cargado o sin archivo en el servidor: se usa el fallback local.
-  const [audioUrls, setAudioUrls] = useState<{ navidad: string | null; nosotros: string | null }>({
-    navidad: null,
-    nosotros: null,
-  });
+  const [audioUrls, setAudioUrls] = useState<AudioUrls>(
+    () => cachedAudioUrls ?? { navidad: null, nosotros: null }
+  );
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/audio")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && data) {
-          setAudioUrls({ navidad: data.navidad ?? null, nosotros: data.nosotros ?? null });
-        }
-      })
-      .catch(() => undefined);
+    loadAudioUrlsOnce().then((data) => {
+      if (!cancelled && data) {
+        setAudioUrls(data);
+      }
+    });
     return () => {
       cancelled = true;
     };

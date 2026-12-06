@@ -30,8 +30,9 @@ function revalidateStorefront(tag?: string | null, path?: string | null) {
   }
 
   // Cuando cambian productos, refrescar también home, catálogo, detalle y cotizador
-  if (tag === "products" || tag === "featured-catalog" || tag === "home") {
+  if (tag === "products" || tag === "catalog" || tag === "featured-catalog" || tag === "home") {
     revalidateTag("products", { expire: 0 });
+    revalidateTag("catalog", { expire: 0 });
     revalidateTag("home", { expire: 0 });
     revalidateTag("featured-catalog", { expire: 0 });
     revalidatePath("/", "page");
@@ -40,6 +41,19 @@ function revalidateStorefront(tag?: string | null, path?: string | null) {
     revalidatePath("/colecciones/[id]", "page");
     revalidatePath("/productos/[slug]", "page");
     revalidatePath("/cotizar", "page");
+  }
+
+  // Cuando cambia el blog
+  if (tag === "blog") {
+    revalidateTag("blog", { expire: 0 });
+    revalidatePath("/blog", "page");
+    revalidatePath("/blog/[slug]", "page");
+  }
+
+  // Cuando cambia configuración o audio
+  if (tag === "settings" || tag === "audio") {
+    revalidateTag("settings", { expire: 0 });
+    revalidateTag("audio", { expire: 0 });
   }
 
   // Cuando cambian categorías o colecciones, refrescar rutas principales
@@ -53,6 +67,9 @@ function revalidateStorefront(tag?: string | null, path?: string | null) {
   if ((!tag && !path) || tag === "all") {
     revalidateTag("categories", { expire: 0 });
     revalidateTag("products", { expire: 0 });
+    revalidateTag("catalog", { expire: 0 });
+    revalidateTag("blog", { expire: 0 });
+    revalidateTag("audio", { expire: 0 });
     revalidateTag("home-content", { expire: 0 });
     revalidateTag("home", { expire: 0 });
     revalidateTag("featured-catalog", { expire: 0 });

@@ -38,50 +38,101 @@ function SparkleAccent({ side = "left" }: { side?: "left" | "right" }) {
   );
 }
 
+const VISITOR_COUNTED_KEY = "maros_visitor_counted_v1";
+const VISITOR_LAST_COUNT_KEY = "maros_visitor_last_count_v1";
+const PEEK_INTERVAL_MS = 60_000;
+
+let cachedVisitorCount: number | null = null;
+let inFlightVisitorPromise: Promise<number | null> | null = null;
+
+function registerOrReadVisitorOnce(): Promise<number | null> {
+  if (cachedVisitorCount !== null) return Promise.resolve(cachedVisitorCount);
+  if (inFlightVisitorPromise) return inFlightVisitorPromise;
+
+  let alreadyCounted = false;
+  let storedCount: number | null = null;
+  if (typeof window !== "undefined") {
+    try {
+      alreadyCounted = sessionStorage.getItem(VISITOR_COUNTED_KEY) === "1";
+      const raw = sessionStorage.getItem(VISITOR_LAST_COUNT_KEY);
+      if (raw !== null) {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed)) storedCount = parsed;
+      }
+    } catch {}
+  }
+
+  if (alreadyCounted && storedCount !== null) {
+    cachedVisitorCount = storedCount;
+    return Promise.resolve(storedCount);
+  }
+
+  const endpoint = alreadyCounted ? "/api/visitors?peek=1" : "/api/visitors";
+  inFlightVisitorPromise = fetch(endpoint, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+    ...(alreadyCounted ? {} : { cache: "no-store" as const }),
+  })
+    .then(async (res) => {
+      if (!res.ok) throw new Error("Status " + res.status);
+      const data = await res.json();
+      const value = typeof data.visitors === "number" ? data.visitors : null;
+      if (value !== null) {
+        cachedVisitorCount = value;
+        try {
+          sessionStorage.setItem(VISITOR_COUNTED_KEY, "1");
+          sessionStorage.setItem(VISITOR_LAST_COUNT_KEY, String(value));
+        } catch {}
+      }
+      return value;
+    })
+    .catch((err) => {
+      console.warn("No se pudo obtener contador de visitantes:", err);
+      return storedCount;
+    })
+    .finally(() => {
+      inFlightVisitorPromise = null;
+    });
+
+  return inFlightVisitorPromise;
+}
+
 export function VisitorCounter() {
-  const [count, setCount] = useState<number | null>(null);
+  const [count, setCount] = useState<number | null>(() => cachedVisitorCount);
   const [isUpdating, setIsUpdating] = useState(false);
-  // Guard de montaje: React StrictMode (solo en desarrollo) ejecuta los efectos
-  // dos veces por montaje, lo que dispararía dos peticiones y sumaría +2 por
-  // cada recarga. El ref evita el duplicado: una recarga = una persona = +1.
-  const didFetchRef = useRef(false);
   // Espejo del último valor conocido para decidir si el sondeo trae novedades
   // sin depender del closure de `count` (evita recrear el intervalo).
-  const countRef = useRef<number | null>(null);
+  const countRef = useRef<number | null>(cachedVisitorCount);
   const animationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    // Carga inicial: suma +1 (esta visita cuenta).
-    const fetchInitial = async () => {
-      try {
-        const res = await fetch("/api/visitors", {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-          cache: "no-store",
-        });
-        if (!res.ok) throw new Error("Status " + res.status);
-        const data = await res.json();
-        if (typeof data.visitors === "number") {
-          countRef.current = data.visitors;
-          setCount(data.visitors);
-        }
-      } catch (err) {
-        console.warn("No se pudo obtener contador de visitantes:", err);
-      }
-    };
+    let cancelled = false;
 
-    // Sondeo en segundo plano: SOLO lee (peek) para reflejar visitas de otros
-    // usuarios sin incrementar el contador en cada consulta.
+    // Carga inicial: solo suma +1 una vez por sesión del navegador.
+    registerOrReadVisitorOnce().then((value) => {
+      if (!cancelled && typeof value === "number") {
+        countRef.current = value;
+        setCount(value);
+      }
+    });
+
+    // Sondeo en segundo plano: SOLO lee (peek) cuando la pestaña está visible.
     const fetchPeek = async () => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
       try {
-        const res = await fetch("/api/visitors?peek=1", { cache: "no-store" });
+        const res = await fetch("/api/visitors?peek=1");
         if (!res.ok) throw new Error("Status " + res.status);
         const data = await res.json();
         if (
+          !cancelled &&
           typeof data.visitors === "number" &&
           (countRef.current === null || data.visitors > countRef.current)
         ) {
           countRef.current = data.visitors;
+          cachedVisitorCount = data.visitors;
+          try {
+            sessionStorage.setItem(VISITOR_LAST_COUNT_KEY, String(data.visitors));
+          } catch {}
           setCount(data.visitors);
           setIsUpdating(true);
           if (animationTimerRef.current) clearTimeout(animationTimerRef.current);
@@ -92,13 +143,9 @@ export function VisitorCounter() {
       }
     };
 
-    if (!didFetchRef.current) {
-      didFetchRef.current = true;
-      fetchInitial();
-    }
-
-    const interval = setInterval(fetchPeek, 8000);
+    const interval = setInterval(fetchPeek, PEEK_INTERVAL_MS);
     return () => {
+      cancelled = true;
       clearInterval(interval);
       if (animationTimerRef.current) clearTimeout(animationTimerRef.current);
     };

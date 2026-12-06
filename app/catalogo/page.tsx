@@ -18,7 +18,7 @@ import { JsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld";
 
 const PAGE_SIZE = 12;
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 interface CatalogoPageProps {
   searchParams: Promise<{ [key: string]: string | undefined }>;

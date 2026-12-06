@@ -34,7 +34,7 @@ const playfair = Playfair_Display({
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
   const siteName = settings.siteName || "Maro's Pijamas";
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://maros-pijamas.vercel.app";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://marospijamas.vercel.app";
   const title = settings.seoMetaTitle || `${siteName} — Pijamas personalizadas hechas a mano`;
   const description = settings.seoMetaDescription || settings.description;
 

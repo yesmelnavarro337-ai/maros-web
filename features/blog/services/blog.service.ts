@@ -35,12 +35,15 @@ function adaptDetail(p: ApiBlogPost): BlogPostDetail {
   };
 }
 
-// Cache timeout en segundos (por defecto 60)
-const CACHE_TIMEOUT = 60;
+// Cache timeout en segundos (ISR 5 minutos)
+const CACHE_TIMEOUT = 300;
 
 async function getAllPosts(revalidate: number = CACHE_TIMEOUT): Promise<ApiBlogPost[]> {
   try {
-    const posts = await serverApiFetch<ApiBlogPost[]>("blog", { revalidateSeconds: revalidate });
+    const posts = await serverApiFetch<ApiBlogPost[]>("blog", {
+      revalidateSeconds: revalidate,
+      tags: ["blog"],
+    });
     return posts || [];
   } catch (error) {
     console.error("Error fetching blog posts:", error);

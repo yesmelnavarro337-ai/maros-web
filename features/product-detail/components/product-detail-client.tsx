@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ProductGallery } from "./product-gallery";
 import { ProductInfoPanel } from "./product-info-panel";
 import type { ProductColorOption, ProductDetail, ProductDetailImage } from "../types";
@@ -15,6 +16,8 @@ interface ProductDetailClientProps {
  * the gallery and the info panel (with ColorSelector) stay strictly synchronized.
  */
 export function ProductDetailClient({ product, categorySlug }: ProductDetailClientProps) {
+  const searchParams = useSearchParams();
+  const effectiveCategorySlug = categorySlug ?? searchParams.get("categoria") ?? undefined;
   // Extraer lista de colores únicos considerando variantes, imágenes y colors
   const availableColors = useMemo<ProductColorOption[]>(() => {
     const colorMap = new Map<string, ProductColorOption>();
@@ -125,7 +128,7 @@ export function ProductDetailClient({ product, categorySlug }: ProductDetailClie
         availableColors={availableColors}
         selectedColorName={selectedColorObj?.name ?? selectedColorName}
         onColorChange={handleColorChange}
-        categorySlug={categorySlug}
+        categorySlug={effectiveCategorySlug}
       />
     </div>
   );

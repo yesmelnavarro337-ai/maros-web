@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductDetailClient } from "@/features/product-detail/components/product-detail-client";
@@ -37,14 +38,10 @@ export const revalidate = 300;
 
 export default async function ProductDetailPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ [key: string]: string | undefined }>;
 }) {
   const { slug } = await params;
-  const rawSearchParams = await searchParams;
-  const categorySlug = rawSearchParams.categoria ?? undefined;
 
   const product = await getProductDetail(slug);
   if (!product) notFound();
@@ -82,7 +79,9 @@ export default async function ProductDetailPage({
         ])}
       />
 
-      <ProductDetailClient product={product} categorySlug={categorySlug} />
+      <Suspense fallback={<div className="min-h-[520px]" />}>
+        <ProductDetailClient product={product} />
+      </Suspense>
 
       <ProductInfoTabs description={product.description} />
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cloudinaryUrl } from "@/lib/images/cloudinary";
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://maros-pijamas.vercel.app";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://marospijamas.vercel.app";
 
 interface BuildMetadataParams {
   title: string;

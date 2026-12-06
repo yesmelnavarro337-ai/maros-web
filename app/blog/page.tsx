@@ -5,6 +5,8 @@ import { Reveal } from "@/components/shared/reveal";
 import { getBlogCategories, getBlogPosts } from "@/features/blog/services/blog.service";
 import { getPageHeader } from "@/features/page-headers/services/page-headers.service";
 
+export const revalidate = 300;
+
 export const metadata = {
   title: "Blog",
   description: "Consejos, inspiración y todo sobre pijamas personalizadas.",
