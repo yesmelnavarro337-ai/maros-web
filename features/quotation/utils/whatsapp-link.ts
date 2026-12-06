@@ -51,16 +51,11 @@ export function buildProductWhatsAppMessage(params: BuildProductWhatsAppParams):
   lines.push(`• Producto: ${productName}`);
 
   if (styleName?.trim()) {
-    const trimmed = styleName.trim();
-    const genderLabel =
-      styleGender === "hombre" ? "Hombre" : styleGender === "mujer" ? "Mujer" : null;
-    const styleLine =
-      genderLabel && !trimmed.toLowerCase().includes(genderLabel.toLowerCase())
-        ? `${trimmed} (${genderLabel})`
-        : trimmed;
-    lines.push(`• Estilo: ${styleLine}`);
-  } else if (styleGender) {
-    lines.push(`• Para: ${styleGender === "hombre" ? "Hombre" : "Mujer"}`);
+    lines.push(`• Estilo: ${styleName.trim()}`);
+  }
+
+  if (styleGender) {
+    lines.push(`• Género: ${styleGender === "hombre" ? "Hombre" : "Mujer"}`);
   }
 
   if (size?.trim()) {

@@ -27,9 +27,9 @@ export async function submitQuotation(
         size: item.size,
         styleName: item.styleName || null,
         styleGender:
-          item.styleGender === "hombre"
+          item.styleGender?.trim().toLowerCase() === "hombre"
             ? "Hombre"
-            : item.styleGender === "mujer"
+            : item.styleGender?.trim().toLowerCase() === "mujer"
             ? "Mujer"
             : null,
         colorName: item.baseColor || item.customizationLabels?.color || null,
