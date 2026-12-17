@@ -57,6 +57,7 @@ export function ProductCard({
   return (
     <Link
       href={href}
+      prefetch={false}
       className="group block transform-gpu transition-all duration-300 hover:-translate-y-1 sm:hover:-translate-y-1.5 active:scale-[0.98] select-none"
     >
       <div className="relative aspect-square rounded-xl bg-secondary overflow-hidden shadow-xs group-hover:shadow-lg group-active:shadow-md transition-shadow duration-300">

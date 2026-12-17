@@ -102,6 +102,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    prefetch={false}
                     className="text-brand-gold-foreground/80 hover:text-brand-gold-foreground hover:translate-x-1 transition-all inline-block"
                   >
                     {link.label}
@@ -121,6 +122,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    prefetch={false}
                     className="text-brand-gold-foreground/80 hover:text-brand-gold-foreground hover:translate-x-1 transition-all inline-block"
                   >
                     {link.label}
@@ -237,7 +239,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
                 <ul className="flex flex-col gap-2.5 pt-1 pb-3 text-xs text-brand-gold-foreground/85">
                   {footerNav.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className="hover:underline transition-all">
+                      <Link href={link.href} prefetch={false} className="hover:underline transition-all">
                         {link.label}
                       </Link>
                     </li>
@@ -254,7 +256,7 @@ export function Footer({ settings }: { settings: PublicSettings }) {
                 <ul className="flex flex-col gap-2.5 pt-1 pb-3 text-xs text-brand-gold-foreground/85">
                   {footerHelpLinks.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className="hover:underline transition-all">
+                      <Link href={link.href} prefetch={false} className="hover:underline transition-all">
                         {link.label}
                       </Link>
                     </li>

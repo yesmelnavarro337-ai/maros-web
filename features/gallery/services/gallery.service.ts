@@ -35,7 +35,10 @@ function adaptImage(img: ApiGalleryImage, index: number): GalleryImageItem {
 export async function getGalleryImages(category?: GalleryCategory): Promise<GalleryImageItem[]> {
   try {
     const query = category ? `?category=${encodeURIComponent(CATEGORY_TO_API[category])}` : "";
-    const images = await serverApiFetch<ApiGalleryImage[]>(`gallery${query}`);
+    const images = await serverApiFetch<ApiGalleryImage[]>(`gallery${query}`, {
+      revalidateSeconds: 300,
+      tags: ["gallery"],
+    });
     return images.map(adaptImage);
   } catch (error) {
     console.error("Error fetching gallery images:", error);

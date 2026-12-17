@@ -14,6 +14,8 @@ import { buildMetadata } from "@/lib/seo";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { cloudinaryUrl } from "@/lib/images/cloudinary";
 
+export const revalidate = 300;
+
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
 }

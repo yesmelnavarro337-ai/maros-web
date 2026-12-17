@@ -34,8 +34,9 @@ const cachedServerFetch = cache(async (key: string) => {
 
   const fetchInit: RequestInit =
     cacheMode === "no-store" || revalidate === 0
-      ? { cache: "no-store" }
+      ? { cache: "no-store", signal: AbortSignal.timeout(8000) }
       : {
+          signal: AbortSignal.timeout(8000),
           next: {
             revalidate,
             ...(tags.length > 0 ? { tags } : {}),

@@ -11,6 +11,7 @@ export function BlogCategoryTabs({ categories, active }: BlogCategoryTabsProps) 
     <div className="flex flex-wrap gap-2">
       <Link
         href="/blog"
+        prefetch={false}
         className={cn(
           "rounded-full px-4 py-1.5 text-sm font-medium transform-gpu transition-all duration-200 hover:scale-105 active:scale-95 shadow-2xs",
           !active
@@ -24,6 +25,7 @@ export function BlogCategoryTabs({ categories, active }: BlogCategoryTabsProps) 
         <Link
           key={cat}
           href={`/blog?categoria=${encodeURIComponent(cat)}`}
+          prefetch={false}
           className={cn(
             "rounded-full px-4 py-1.5 text-sm font-medium transform-gpu transition-all duration-200 hover:scale-105 active:scale-95 shadow-2xs",
             active === cat

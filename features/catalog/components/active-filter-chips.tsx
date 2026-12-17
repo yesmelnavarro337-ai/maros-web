@@ -85,6 +85,7 @@ export function ActiveFilterChips({ current, categories, colors }: ActiveFilterC
         <Link
           key={chip.key}
           href={buildCatalogHref(current, chip.patch)}
+          prefetch={false}
           className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-card py-1 pl-3 pr-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary"
         >
           {chip.label}
@@ -95,6 +96,7 @@ export function ActiveFilterChips({ current, categories, colors }: ActiveFilterC
       ))}
       <Link
         href="/catalogo"
+        prefetch={false}
         className="text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
       >
         Limpiar todo

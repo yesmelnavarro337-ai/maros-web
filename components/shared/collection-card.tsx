@@ -9,6 +9,7 @@ export function CollectionCard({ collection }: { collection: CollectionSummary }
   return (
     <Link
       href={`/colecciones/${collection.id}`}
+      prefetch={false}
       className="relative aspect-[3/4] rounded-2xl overflow-hidden group block transform-gpu transition-all duration-300 hover:-translate-y-2 hover:shadow-xl active:scale-[0.98] active:shadow-md select-none"
       style={{ backgroundColor: `${collection.accentHex}1A` }}
     >

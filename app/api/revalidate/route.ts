@@ -50,6 +50,12 @@ function revalidateStorefront(tag?: string | null, path?: string | null) {
     revalidatePath("/blog/[slug]", "page");
   }
 
+  // Cuando cambia la galería
+  if (tag === "gallery") {
+    revalidateTag("gallery", { expire: 0 });
+    revalidatePath("/galeria", "page");
+  }
+
   // Cuando cambia configuración o audio
   if (tag === "settings" || tag === "audio") {
     revalidateTag("settings", { expire: 0 });
@@ -69,6 +75,7 @@ function revalidateStorefront(tag?: string | null, path?: string | null) {
     revalidateTag("products", { expire: 0 });
     revalidateTag("catalog", { expire: 0 });
     revalidateTag("blog", { expire: 0 });
+    revalidateTag("gallery", { expire: 0 });
     revalidateTag("audio", { expire: 0 });
     revalidateTag("home-content", { expire: 0 });
     revalidateTag("home", { expire: 0 });

@@ -39,6 +39,7 @@ export function CatalogFilterSidebar({ categories, sizes, colors, priceMin, pric
         <div className="flex flex-col gap-0.5">
           <Link
             href={buildCatalogHref(current, { categoria: undefined })}
+            prefetch={false}
             scroll={false}
             aria-current={parseFilterList(current.categoria).length === 0 ? "page" : undefined}
             className={cn(
@@ -60,6 +61,7 @@ export function CatalogFilterSidebar({ categories, sizes, colors, priceMin, pric
               <Link
                 key={c.id}
                 href={buildCatalogHref(current, { categoria: toggleFilterValue(current.categoria, value) })}
+                prefetch={false}
                 scroll={false}
                 aria-pressed={isActive}
                 className={cn(
@@ -94,6 +96,7 @@ export function CatalogFilterSidebar({ categories, sizes, colors, priceMin, pric
               <Link
                 key={s}
                 href={buildCatalogHref(current, { talla: toggleFilterValue(current.talla, s) })}
+                prefetch={false}
                 scroll={false}
                 aria-pressed={isActive}
                 aria-label={`Talla ${s}${isActive ? " (seleccionada)" : ""}`}
@@ -120,6 +123,7 @@ export function CatalogFilterSidebar({ categories, sizes, colors, priceMin, pric
               <Link
                 key={c.hex}
                 href={buildCatalogHref(current, { color: toggleFilterValue(current.color, c.label) })}
+                prefetch={false}
                 scroll={false}
                 aria-pressed={isActive}
                 aria-label={`Color ${c.label}${isActive ? " (seleccionado)" : ""}`}

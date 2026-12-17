@@ -21,6 +21,7 @@ export async function GET(request: Request) {
   try {
     const res = await fetch(`${API_URL}/api/visitors?peek=${peek ? "true" : "false"}`, {
       cache: "no-store",
+      signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) {
       return NextResponse.json({ visitors: null });

@@ -13,6 +13,7 @@ export function BlogPostCard({ post }: { post: BlogPostPreview }) {
   return (
     <Link
       href={`/blog/${post.slug}`}
+      prefetch={false}
       className="group block transform-gpu transition-all duration-300 hover:-translate-y-2 hover:shadow-xl active:-translate-y-1 active:scale-[0.98] active:shadow-md bg-card p-3.5 rounded-2xl border border-border/50 hover:border-primary/40 select-none h-full flex flex-col justify-between"
     >
       <div>

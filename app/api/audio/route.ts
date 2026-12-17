@@ -11,6 +11,7 @@ export const revalidate = 300;
 export async function GET() {
   try {
     const res = await fetch(`${API_URL}/api/Settings/audio`, {
+      signal: AbortSignal.timeout(5000),
       next: { revalidate: 300, tags: ["settings", "audio"] },
     });
     if (!res.ok) {

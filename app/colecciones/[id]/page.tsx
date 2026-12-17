@@ -7,6 +7,8 @@ import { buildMetadata } from "@/lib/seo";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { cloudinaryUrl } from "@/lib/images/cloudinary";
 
+export const revalidate = 300;
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const collection = await getCollectionById(id);
